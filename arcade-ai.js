@@ -20,7 +20,7 @@ function* arcadeShots() {
         }
         if (trial.foul) return;
         const distance = approachDistance(a, jack);
-        const closest = approachWinner(whiteApproach, distance);
+        const closest = approachWinner(approachDistance(b, jack), distance);
         const net = (trial.drank ? -trial.points : trial.points) + (closest === 'red' ? 1 : closest === 'white' ? -1 : 0);
         const power = 100 * speed * factor / diagonal;
         if (!best || net > best.net || (net === best.net && distance < best.distance))

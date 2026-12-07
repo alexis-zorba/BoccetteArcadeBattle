@@ -22,26 +22,25 @@
         <div class="team red"><span class="team-name" id="red-name">Rosso</span><strong id="redScore">0</strong></div>
     </div>
     <div id="board-stage">
-        <div id="game-container"><div id="pool-table"></div></div>
-        <canvas id="spatial-table" aria-label="Tavolo in prospettiva" hidden></canvas>
+        <div id="game-container" hidden><div id="pool-table"></div></div>
+        <canvas id="spatial-table" aria-label="Tavolo in prospettiva"></canvas>
     </div>
     <dialog id="round-result" aria-labelledby="result-title" aria-describedby="result-play">
         <p id="result-round"></p>
         <h2 id="result-title"></h2>
         <p id="result-play"></p>
-        <table aria-label="Punti della manche e della partita">
+        <table aria-label="Punti del tiro e della partita">
             <thead><tr><td></td><th scope="col">Bianco</th><th scope="col" id="result-red"></th></tr></thead>
             <tbody>
-                <tr><th scope="row">Manche</th><td id="gain-white"></td><td id="gain-red"></td></tr>
+                <tr><th scope="row">Tiro</th><td id="gain-white"></td><td id="gain-red"></td></tr>
                 <tr><th scope="row">Totale</th><td id="total-white"></td><td id="total-red"></td></tr>
             </tbody>
         </table>
         <p id="result-approach"></p>
         <p id="result-measures"></p>
-        <button id="round-next" class="primary" type="button" autofocus>Prossima manche</button>
+        <button id="round-next" class="primary" type="button" autofocus>Prossimo tiro</button>
     </dialog>
     <div id="message" role="status">Accosta al pallino o cerca i punti del castello.</div>
-    <div id="last-shot" hidden></div>
     <section id="game-setup" aria-label="Partita">
         <label><span id="mode-label">Partita</span><select id="opponent"><option value="ai">Contro l’AI</option><option value="local">Due giocatori</option></select></label>
         <label id="level-label">Livello AI<select id="ai-level"><option value="principiante">Principiante</option><option value="amatore" selected>Amatore</option><option value="professionista">Professionista</option></select></label>
@@ -57,12 +56,12 @@
     </div>
     <div id="view-actions">
         <div id="camera-choices" role="group" aria-label="Vista del tavolo">
-            <button type="button" data-camera="top" aria-pressed="true">Alto</button>
+            <button type="button" data-camera="top" aria-pressed="false">Alto</button>
             <button type="button" data-camera="orbit" aria-pressed="false" title="Vista 3D ruotabile">3D</button>
-            <button type="button" data-camera="front" aria-pressed="false" title="Vista inclinata dal lato di tiro">Frontale</button>
+            <button type="button" data-camera="front" aria-pressed="true" title="Vista inclinata dal lato di tiro">Frontale</button>
         </div>
         <label id="orbit-control" hidden>Ruota 3D <input id="orbit-angle" aria-label="Angolo della vista 3D" type="range" min="-180" max="180" step="1" value="0"><output id="orbit-value" for="orbit-angle">0°</output></label>
-        <button type="button" id="rotate-board">Ruota</button>
+        <button type="button" id="rotate-board" hidden>Ruota</button>
         <button type="button" id="full-board">Schermo intero</button>
         <div class="view-flags">
             <label><input type="checkbox" id="showGhost"> Traiettoria</label>
@@ -75,7 +74,7 @@
         <p>Trascina la boccia del tuo colore per posizionarla. Tocca una volta per entrare in mira, poi tocca il bersaglio e rilascia per tirare. Più il bersaglio è lontano dalla tua boccia, maggiore è la forza. Puoi anche usare i quattro cursori e premere Tira.</p>
         <p>Si tira dalla propria metà, a destra in orizzontale e in basso in verticale. Il bordo della battente può arrivare fino alla mezzeria. Per il primo contatto diretto, il pallino o la boccia avversaria devono trovarsi interamente oltre la linea. Per colpire un bersaglio basso passa dalla corta opposta. Un primo contatto irregolare vale zero e consuma il tiro.</p>
         <p>Ogni birillo bianco vale 2 punti. Il rosso vale 5 da solo, 4 se cade insieme ad altri. Se mandi il pallino blu o la boccia avversaria sui birilli, segni tu. Se la tua abbatte anche un solo birillo, l’avversario riceve tutti i punti della bocciata. Per esempio, due bianchi abbattuti dalla rossa e il centrale abbattuto dalla tua bianca fanno 8 punti bevuti. Se prima di incontrare bocce o birilli la battente tocca la corta opposta, direttamente o passando dalle lunghe, ogni birillo vale un punto in più. <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=14" target="_blank" rel="noopener">UISP 2026/27, art. 5.A–B (birilli)</a> · <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=12" target="_blank" rel="noopener">art. 4.E (falli)</a> · <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=17" target="_blank" rel="noopener">art. 7.A–B (mezzeria)</a>.</p>
-        <p>Ogni manche propone un pallino e una boccia avversaria in posizioni casuali. Tira il Bianco, poi il Rosso dalla stessa disposizione, con i cinque birilli di nuovo in piedi. Per ogni tiro valido si misura la distanza finale fra il centro della battente e il centro del pallino. Dopo il secondo tiro, chi si è fermato più vicino prende 1 punto d’accosto in aggiunta ai birilli, anche se ha bevuto. Una battente bruciata è fuori misura. Se le distanze coincidono al decimo di millimetro o entrambe le battenti sono bruciate, l’accosto vale zero. Si sommano i punti e vince chi è in vantaggio e ha raggiunto il traguardo. In parità si gioca un’altra manche.</p>
+        <p>Bianco e Rosso tirano una volta a testa, a turno. Ogni tiro propone una nuova disposizione del pallino e della boccia avversaria. A bocce ferme si assegnano i punti dei birilli e 1 punto al colore più vicino al pallino, anche se la boccia più vicina è quella avversaria. A pari distanza al decimo di millimetro l’accosto vale zero. Un tiro bruciato vale zero per entrambi. Il riquadro mostra i punti del tiro e il totale. Premi il pulsante per passare all’altro giocatore. Vince chi raggiunge il traguardo in vantaggio. In parità si continua.</p>
     </details>
     <details id="settings"><summary>Impostazioni</summary>
         <p>Misure, scorrimento e potenza si applicano dalla prossima partita.</p>
@@ -107,7 +106,7 @@ const RESTITUTION = 0.8;
 
 const JACK_DIAMETER = BALL_DIAMETER * 54 / 58;
 let whiteBall, redBall, jackBall;
-let direction = 0, power = 0, pointer = null, roundTimer = null;
+let direction = 0, power = 0, pointer = null;
 const shotFields = [...document.querySelectorAll('#arcade-shot input')];
 const format = new Intl.NumberFormat('it-IT', {maximumFractionDigits:2});
 let isDragging = false;
@@ -123,20 +122,19 @@ let currentPlayer = 'white';
 let whiteScore = 0;
 let redScore = 0;
 let scoreGoal = 51;
-let roundLayout;
-let whiteApproach = Infinity;
-let roundStart, roundHighlights;
+
 let showRuler = false;
 let launchFactor = 40, matchLevel = 'amatore';
-let currentRound = 1;
+let shotNumber = 0;
 let gameStarted = false;
 
 let versusAI = true, aiTimer = null;
 let portraitOverride = null;
-let cameraMode = 'top', spatialView;
+let cameraMode = 'front', spatialView;
 const portraitMedia = matchMedia('(orientation: portrait)');
 const portrait = () => portraitOverride ?? portraitMedia.matches;
 const byId = id => document.getElementById(id);
+const otherPlayer = team => team === 'white' ? 'red' : 'white';
 const nameOf = team => team === 'white' ? 'Bianco' : versusAI ? 'AI rossa' : 'Rosso';
 const errors = { principiante: 3, amatore: 1, professionista: .1 };
 
@@ -182,8 +180,9 @@ function setup() {
     byId('round-next').addEventListener('click', () => {
         result.close();
         if (gameStarted) {
-            currentRound++;
-            startRound();
+            currentPlayer = otherPlayer(currentPlayer);
+            shotNumber++;
+            beginTurn();
         } else startGame();
     });
     result.addEventListener('cancel', event => {
@@ -209,7 +208,7 @@ function setup() {
     });
     updateScoreboard();
     byId('showGhost').addEventListener('change', () => { showGhost = byId('showGhost').checked; });
-    byId('score-goal').addEventListener('change', () => { if (!gameStarted && !roundLayout) updateScoreboard(); });
+    byId('score-goal').addEventListener('change', () => { if (!gameStarted && !shotNumber) updateScoreboard(); });
     byId('controls').addEventListener('submit', event => {
         event.preventDefault();
         if (!gameStarted) updateTable();
@@ -230,7 +229,7 @@ function setup() {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !result.open) setFocus(false); });
     window.addEventListener('resize', fitBoard);
     const observer = new ResizeObserver(fitBoard);
-    for (const id of ['scoreboard','message','last-shot','arcade-shot','view-actions','game-setup']) observer.observe(byId(id));
+    for (const id of ['scoreboard','message','arcade-shot','view-actions','game-setup']) observer.observe(byId(id));
 }
 
 function setFocus(enabled) {
@@ -278,9 +277,7 @@ function startGame() {
         byId('controls').reportValidity();
         return;
     }
-    clearTimeout(roundTimer);
     clearTimeout(aiTimer);
-    roundTimer = null;
     resetOrbit();
     updateTable();
     scoreGoal = Number(byId('score-goal').value);
@@ -291,10 +288,10 @@ function startGame() {
     byId('mode-label').textContent = 'Prossima partita';
     byId('start-game').textContent = 'Ricomincia';
     byId('arcade-shot').hidden = false;
-    byId('last-shot').hidden = true;
-    currentRound = 1;
+    currentPlayer = 'white';
+    shotNumber = 1;
     whiteScore = redScore = 0;
-    startRound();
+    beginTurn();
     fitBoard();
 }
 
@@ -331,18 +328,6 @@ function drawPosition(diameter, occupied, nearOnly = false) {
     return pos;
 }
 
-function startRound() {
-    roundStart = {white:whiteScore, red:redScore};
-    roundHighlights = [];
-    byId('last-shot').hidden = true;
-    const jack = drawPosition(JACK_DIAMETER, []);
-    const rival = drawPosition(BALL_DIAMETER, [jack]);
-    roundLayout = {jack, rival, cue: drawPosition(BALL_DIAMETER, [jack, rival], true)};
-    currentPlayer = 'white';
-    whiteApproach = Infinity;
-    beginTurn();
-}
-
 function beginTurn() {
     clearTimeout(aiTimer);
     pointer = null;
@@ -351,7 +336,9 @@ function beginTurn() {
     isShotInProgress = shotJustEnded = false;
     shot = null;
     ballPath = [];
-    const {cue, rival, jack} = roundLayout;
+    const jack = drawPosition(JACK_DIAMETER, []);
+    const rival = drawPosition(BALL_DIAMETER, [jack]);
+    const cue = drawPosition(BALL_DIAMETER, [jack, rival], true);
     const w = currentPlayer === 'white' ? cue : rival, r = currentPlayer === 'red' ? cue : rival;
     whiteBall = new Ball(w.x, w.y, BALL_DIAMETER, 'white');
     redBall = new Ball(r.x, r.y, BALL_DIAMETER, 'red');
@@ -460,7 +447,7 @@ function drawOverhead() {
 
 function activeBallNow() { return currentPlayer === 'white' ? whiteBall : redBall; }
 function aiTurn() { return versusAI && currentPlayer === 'red'; }
-function turnOpen() { return gameStarted && !isShotInProgress && !roundTimer && !byId('round-result').open; }
+function turnOpen() { return gameStarted && !isShotInProgress && !byId('round-result').open; }
 function ready() { return turnOpen() && !aiTurn(); }
 function heading() { return Math.PI + direction * Math.PI / 180; }
 function reach() { return power * Math.hypot(width, height) / 100; }
@@ -561,22 +548,64 @@ function bindCanvas(el) {
 
 function handleShotEnd() {
     const cue = activeBallNow(), rival = cue === whiteBall ? redBall : whiteBall;
+    const points = {white:0, red:0};
+    const beforeLead = whiteScore - redScore;
+    const whiteDistance = approachDistance(whiteBall, jackBall);
+    const redDistance = approachDistance(redBall, jackBall);
+    const closest = shot.foul ? null : approachWinner(whiteDistance, redDistance);
+    if (!shot.foul) {
+        points[shot.drank ? rival.color : cue.color] += shot.points;
+        if (closest) points[closest]++;
+    }
+    whiteScore += points.white;
+    redScore += points.red;
+    const lead = whiteScore - redScore;
+    const leader = nameOf(lead > 0 ? 'white' : 'red');
+    const finished = Math.max(whiteScore, redScore) >= scoreGoal && lead !== 0;
+    let title, play;
     if (shot.foul) {
-        showLastShot('Boccia bruciata per ' + nameOf(currentPlayer) + '. Primo bersaglio non interamente oltre la mezzeria.');
-        endTurn(null, 0);
-        return;
+        title = 'Boccia bruciata!';
+        play = 'Primo bersaglio non interamente oltre la mezzeria.';
+    } else if (shot.count) {
+        const row = shot.central && ((shot.fallen.has(1) && shot.fallen.has(2)) ||
+            (shot.fallen.has(3) && shot.fallen.has(4)));
+        if (shot.drank) title = 'Punti bevuti!';
+        else if (row && shot.count === 3) title = 'Filotto!';
+        else title = shot.points >= 5 ? 'Gran colpo!' : 'Birilli a punto!';
+        const whites = shot.count - Number(shot.central);
+        const pins = [whites ? whites + (whites === 1 ? ' bianco' : ' bianchi') : '', shot.central ? 'centrale' : ''].filter(Boolean).join(' + ');
+        play = pins + (shot.farFirst ? ' · corta opposta' : '') + ' · ' + shot.points + ' punti per ' + nameOf(shot.drank ? rival.color : cue.color) + '.';
+    } else if (closest) {
+        title = 'Prende punto!';
+        play = nameOf(closest) + ' ha la boccia più vicina al pallino.';
+    } else {
+        title = 'Nessun punto!';
+        play = 'Le due bocce sono alla stessa distanza dal pallino.';
     }
-    if (!shot.count) {
-        showLastShot(nameOf(currentPlayer) + ' · nessun birillo abbattuto.');
-        endTurn(null, 0);
-        return;
+    if (beforeLead * lead < 0) {
+        play = leader + ' passa in testa. ' + play;
+        title = 'C’è il sorpasso!';
     }
-    const winner = shot.drank ? rival.color : currentPlayer;
-    const whites = shot.count - Number(shot.central);
-    const pins = [whites ? whites + (whites === 1 ? ' bianco' : ' bianchi') : '', shot.central ? 'centrale' : ''].filter(Boolean).join(' + ');
-    const ownHits = shot.drank && shot.ownCount < shot.count ? ' · ' + shot.ownCount + ' con la propria' : '';
-    showLastShot(pins + ownHits + (shot.farFirst ? ' · corta opposta' : '') + ' · ' + shot.points + (shot.drank ? ' punti bevuti da ' + nameOf(currentPlayer) : ' punti per ' + nameOf(winner)) + '.');
-    endTurn(winner, shot.points);
+    if (finished) {
+        endGame();
+        play = title + ' ' + play;
+        title = 'Vince ' + leader + '!';
+    }
+    byId('result-round').textContent = 'Tiro ' + shotNumber + ' · ' + nameOf(currentPlayer) + ' · Traguardo ' + scoreGoal;
+    byId('result-title').textContent = title;
+    byId('result-play').textContent = play;
+    byId('result-red').textContent = nameOf('red');
+    byId('gain-white').textContent = '+' + points.white;
+    byId('gain-red').textContent = '+' + points.red;
+    byId('total-white').textContent = whiteScore;
+    byId('total-red').textContent = redScore;
+    byId('result-approach').textContent = closest ? 'Accosto +1 · ' + nameOf(closest) : 'Accosto senza punto';
+    byId('result-measures').textContent = shot.foul ? '' : 'Bianco: ' + format.format(whiteDistance/100) + ' cm · ' +
+        nameOf('red') + ': ' + format.format(redDistance/100) + ' cm';
+    byId('round-next').textContent = finished ? 'Gioca ancora' : 'Tocca a ' + nameOf(otherPlayer(currentPlayer));
+    byId('round-result').showModal();
+    updateScoreboard();
+    syncShot();
 }
 
 // The two Nino scales meet at 40 on the shooting end. Draw the shared number once.
@@ -676,91 +705,13 @@ function areBallsStationary() {
     return [whiteBall, redBall, jackBall].every(ball => !ball.vx && !ball.vy);
 }
 
-function showLastShot(text) {
-    const result = byId('last-shot');
-    result.textContent = text;
-    result.hidden = false;
-}
-
-function endTurn(winner, points) {
-    if (winner === 'white') whiteScore += points;
-    else if (winner === 'red') redScore += points;
-    if (points > 0) {
-        const row = shot.central && ((shot.fallen.has(1) && shot.fallen.has(2)) ||
-            (shot.fallen.has(3) && shot.fallen.has(4)));
-        roundHighlights.push({player:currentPlayer, points, drank:shot.drank, filotto:row && shot.count === 3});
-    }
-    const distance = shot?.foul ? Infinity : approachDistance(activeBallNow(), jackBall);
-    const measure = d => Number.isFinite(d) ? (d / 100).toLocaleString('it-IT') + ' cm' : 'bruciata';
-    const pinsMessage = byId('last-shot').textContent;
-    if (currentPlayer === 'white') {
-        whiteApproach = distance;
-        if (Number.isFinite(distance)) showLastShot(pinsMessage + ' Accosto del Bianco: ' + measure(distance) + '.');
-        showMessage('Tiro concluso.');
-        roundTimer = setTimeout(() => {
-            roundTimer = null;
-            currentPlayer = 'red';
-            beginTurn();
-        }, 850);
-    } else {
-        const closest = approachWinner(whiteApproach, distance);
-        if (closest === 'white') whiteScore++;
-        if (closest === 'red') redScore++;
-        byId('last-shot').hidden = true;
-        if (Math.max(whiteScore, redScore) >= scoreGoal && whiteScore !== redScore) endGame();
-        else showMessage('');
-        byId('result-approach').textContent = closest ? 'Accosto +1 · ' + nameOf(closest) : 'Accosto senza punto';
-        byId('result-measures').textContent = 'Bianco: ' + measure(whiteApproach) + ' · ' + nameOf('red') + ': ' + measure(distance);
-        showRoundResult(closest);
-    }
-    updateScoreboard();
-    syncShot();
-}
-
-function showRoundResult(closest) {
-    const lead = whiteScore - redScore;
-    const leader = nameOf(lead > 0 ? 'white' : 'red');
-    let title, play;
-    const legal = roundHighlights.filter(hit => !hit.drank);
-    const best = legal.sort((a,b) => Number(b.filotto) - Number(a.filotto) || b.points - a.points)[0];
-    if ((roundStart.white - roundStart.red) * lead < 0) {
-        title = 'C’è il sorpasso!';
-        play = leader + ' passa in testa.';
-    } else if (best) {
-        title = best.filotto ? 'Filotto!' : best.points >= 5 ? 'Gran colpo!' : 'Birillo a terra!';
-        play = nameOf(best.player) + (best.filotto ? ' abbatte tre birilli in fila' : ' va a segno sul castello') +
-            ' e conquista ' + best.points + ' punti.';
-    } else if (roundHighlights.length) {
-        const hit = roundHighlights[0];
-        title = 'Punti bevuti!';
-        play = nameOf(hit.player) + ' abbatte con la propria e concede ' + hit.points + ' punti.';
-    } else if (closest) {
-        title = 'Prende punto!';
-        play = nameOf(closest) + ' si ferma più vicino al pallino.';
-    } else {
-        title = 'Nessun punto!';
-        play = Number.isFinite(whiteApproach) ? 'Entrambe le bocce alla stessa distanza.' : 'Entrambe le bocce bruciate.';
-    }
-    byId('result-round').textContent = 'Manche ' + currentRound + ' · Traguardo ' + scoreGoal;
-    byId('result-title').textContent = gameStarted ? title : 'Vince ' + leader + '!';
-    byId('result-play').textContent = gameStarted ? play : title + ' ' + play;
-    byId('result-red').textContent = nameOf('red');
-    byId('gain-white').textContent = '+' + (whiteScore - roundStart.white);
-    byId('gain-red').textContent = '+' + (redScore - roundStart.red);
-    byId('total-white').textContent = whiteScore;
-    byId('total-red').textContent = redScore;
-    byId('round-next').textContent = gameStarted ? 'Prossima manche' : 'Gioca ancora';
-    byId('round-result').showModal();
-}
-
 function updateScoreboard() {
     byId('whiteScore').textContent = whiteScore;
     byId('redScore').textContent = redScore;
     byId('red-name').textContent = nameOf('red');
-    byId('score-target').textContent = roundLayout ? scoreGoal : byId('score-goal').value;
-    byId('round-progress').hidden = !roundLayout;
-    byId('round-progress').textContent = roundLayout
-        ? 'Manche ' + currentRound + ' · Tiro ' + (currentPlayer === 'white' ? 1 : 2) + '/2' : '';
+    byId('score-target').textContent = shotNumber ? scoreGoal : byId('score-goal').value;
+    byId('round-progress').hidden = !shotNumber;
+    byId('round-progress').textContent = shotNumber ? 'Tiro ' + shotNumber + ' · ' + nameOf(currentPlayer) : '';
 }
 
 function endGame() {

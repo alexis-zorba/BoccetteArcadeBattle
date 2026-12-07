@@ -146,7 +146,7 @@ body.focus :is(header, details, footer), body.focus #arena.playing #game-setup {
     #game-setup select, #controls select, #controls input[type=number] { font-size: 1rem; }
     #game-setup:has(#level-label[hidden]) button { grid-column: 1 / -1; }
 }
-#last-shot { text-align: center; font-size: .85rem; color: var(--cream); } details a { color: var(--gold); }
+details a { color: var(--gold); }
 .view-flags { display: flex; justify-content: center; gap: .75rem; }
 .view-flags input { accent-color: var(--aqua); }
 @media(max-width: 700px) {
