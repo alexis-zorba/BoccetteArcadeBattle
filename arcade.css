@@ -147,3 +147,37 @@ body.focus :is(header, details, footer), body.focus #arena.playing #game-setup {
     #game-setup:has(#level-label[hidden]) button { grid-column: 1 / -1; }
 }
 #last-shot { text-align: center; font-size: .85rem; color: var(--cream); } details a { color: var(--gold); }
+.view-flags { display: flex; justify-content: center; gap: .75rem; }
+.view-flags input { accent-color: var(--aqua); }
+@media(max-width: 700px) {
+    #view-actions, #view-actions:has(#rotate-board[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .view-flags { grid-column: 1 / -1; }
+    #rotate-board[hidden] + #full-board { grid-column: 1 / -1; }
+}
+#round-result {
+    width: min(25rem, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: clamp(1rem, 4vw, 1.65rem);
+    text-align: center;
+    background: #18243a;
+    color: var(--cream);
+    border: 3px solid var(--aqua);
+    box-shadow: inset 0 0 0 3px #344c63, 4px 4px 0 #182033, 7px 7px 0 #b65388;
+    overflow: auto;
+}
+#round-result::backdrop { background: rgb(5 13 23 / 70%); }
+#round-result p { margin: 0; }
+#result-round { font: 400 .83rem/1.35 var(--pixel); color: var(--aqua); }
+#result-title { margin: .65rem 0 .4rem; font: 400 clamp(1.45rem, 6vw, 2rem)/1.08 var(--pixel); color: #ffda80; text-shadow: 2px 3px #763256; }
+#result-play { font-size: .99rem; }
+#round-result table { width: 100%; margin: 1rem 0 .65rem; border-collapse: collapse; background: #101a2b; }
+#round-result th, #round-result td { padding: .35rem; }
+#round-result th { font-size: .9rem; }
+#round-result tbody th { text-align: left; padding-left: .65rem; }
+#round-result tbody td { font: 400 1.2rem/1.1 var(--pixel); }
+#round-result tbody tr:last-child { background: #26364a; }
+#round-result tbody tr:last-child td { font-size: 1.85rem; }
+#round-result tr > :nth-child(3) { color: #ffa9ac; }
+#result-approach { font: 400 .8rem/1.5 var(--pixel); color: var(--aqua); }
+#result-measures { font-size: .83rem; color: #d3dfdf; }
+#round-next { margin-top: 1rem; width: 100%; }

@@ -90,18 +90,18 @@ class ArcadeTableView {
         };
         for(let i=0;i<=8;i++){const x=BALL_DIAMETER/2+i*(width-BALL_DIAMETER)/8;marker(x,-14,i);marker(x,height+14,i);}
         for(let i=0;i<=4;i++){const y=BALL_DIAMETER/2+i*(height-BALL_DIAMETER)/4;marker(-14,y,i);marker(width+14,y,i);}
-        // Keep the Nino references upright at every camera angle, even on a phone.
-        ctx.save();
-        ctx.font = '600 ' + (this.w<230 ? 10 : 12) + 'px system-ui';
-        ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffdd83';
-        const number=(x,y,n)=>{
-            const p=this.project(x,y,1);
-            ctx.strokeStyle='#1b493b';ctx.lineWidth=2.5;
-            ctx.strokeText(n,p.x,p.y);ctx.fillText(n,p.x,p.y);
-        };
-        for (const i of [2,4,6]) number(BALL_DIAMETER/2+i*(width-BALL_DIAMETER)/8, height-22,120-10*i);
-        number(width-22,height/2,20);
-        ctx.restore();
+        if (showRuler) {
+            ctx.save();
+            ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.strokeStyle='#1b493b';ctx.lineWidth=2;
+            forEachRulerLabel((value,x,y) => {
+                const p=this.project(x,y,1);
+                ctx.font = '600 ' + Math.min(13,Math.max(7,22*p.scale)) + 'px system-ui';
+                ctx.fillStyle = value % 20 ? '#dae5e5' : '#ffdc88';
+                ctx.strokeText(value,p.x,p.y);ctx.fillText(value,p.x,p.y);
+            });
+            ctx.restore();
+        }
         const trail=(points,color)=> {if(points.length>1)path(points.map(p=>[p.x,p.y,1]),null,color);};
         if(showGhost&&gameStarted)trail(ballPath,'#a7c7b1');
         const cue=activeBallNow();
