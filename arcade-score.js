@@ -5,10 +5,7 @@ function canHitDirect(ball) {
 }
 
 class PinShot {
-    constructor(cue, rival) {
-        this.start = {x: cue.x, y: cue.y};
-        this.target = {x: rival.x, y: rival.y};
-        this.direct = canHitDirect(rival);
+    constructor() {
         this.fallen = new Set();
         this.contacted = false;
         this.viaFar = false;
@@ -42,22 +39,31 @@ class PinShot {
 }
 
 // Use the same contacts, rail order and scoring for live shots and AI predictions.
-function advanceShot(cue, rival, result) {
-    const fastest = Math.max(Math.abs(cue.vx), Math.abs(cue.vy), Math.abs(rival.vx), Math.abs(rival.vy));
+function advanceShot(cue, rival, jack, result) {
+    const fastest = Math.max(Math.abs(cue.vx), Math.abs(cue.vy), Math.abs(rival.vx), Math.abs(rival.vy), Math.abs(jack.vx), Math.abs(jack.vy));
     const steps = Math.max(1, Math.ceil(fastest / (cue.radius / 2)));
     for (let i = 0; i < steps; i++) {
         const rail = cue.update(1 / steps);
         rival.update(1 / steps);
+        jack.update(1 / steps);
         if (rail === 'near' && !result.viaFar) result.nearFirst = true;
         if (rail === 'far' && !result.contacted) {
             result.viaFar = true;
             if (!result.count && !result.nearFirst) result.farFirst = true;
         }
-        if (checkCollision(cue, rival) && !result.contacted) {
+        const rivalDirect = canHitDirect(rival), jackDirect = canHitDirect(jack);
+        const hitRival = checkCollision(cue, rival);
+        const hitJack = checkCollision(cue, jack);
+        checkCollision(rival, jack);
+        if (!result.contacted && (hitRival || hitJack)) {
             result.contacted = true;
-            if (!result.direct && !result.viaFar) { result.foul = true; return; }
+            if (!result.viaFar && ((hitRival && !rivalDirect) || (hitJack && !jackDirect))) {
+                result.foul = true;
+                return;
+            }
         }
         result.record(cue, true);
         result.record(rival, false);
+        result.record(jack, false);
     }
 }

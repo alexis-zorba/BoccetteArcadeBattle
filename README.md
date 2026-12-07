@@ -24,19 +24,19 @@ Open the index.html file in a modern web browser.
 How to Play
 
 Configure the table dimensions and friction coefficient (optional).
-Choose the red AI opponent or two local players, then start the match.
+Choose the red AI opponent or two local players and a target of 11, 21, 31, 41, 51 or 101 points (default 51).
 Click on your colored ball to initiate the shot.
 Move the mouse to adjust the direction and power of the shot.
 Click again to execute the shot.
-Launch from the near half. For a direct hit, the entire opposing ball must be beyond the middle line. A far short-cushion return can reach a ball in the near half. An illegal hit restores both balls, scores zero and passes the turn.
+The cue ball starts entirely in the near half. The blue jack and the opposing ball can appear anywhere on the cloth. A first direct hit requires the entire target to be beyond the middle line. A far short-cushion return can reach a target in the near half. A foul uses the shot and scores zero.
 
-Send the opposing ball into the pins: outer pins score 2 each and the center scores 5 alone or 4 with other pins. If your ball knocks down any standing pin, all points go to the opponent. A far short-cushion shot before contact (directly or via the long cushions) adds 1 per pin. The scoreboard adds the actual pin values; the winner of the scoring shot opens the next round.
+Send the opposing ball or jack into the pins: outer pins score 2 each and the center scores 5 alone or 4 with other pins. If your ball knocks down any standing pin, all points go to the opponent. A far short-cushion shot before contact (directly or via the long cushions) adds 1 per pin. The scoreboard adds the actual pin values; White plays once, then Red attempts the same layout with pins restored. After both shots the leading player wins if the target has been reached. A tie continues on a new layout.
 
 Customization
 You can modify various game parameters, including:
 Table dimensions
 Friction coefficient
-Number of rounds
+Score target
 Visual appearance (by modifying the CSS)
 
 Code Structure
