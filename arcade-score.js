@@ -4,6 +4,16 @@ function canHitDirect(ball) {
     return ball.x + ball.radius < width / 2;
 }
 
+// Four canvas units per centimetre. Compare centre distances to a tenth of a millimetre.
+function approachDistance(cue, jack) {
+    return Math.round(Math.hypot(cue.x-jack.x, cue.y-jack.y) * 25);
+}
+
+function approachWinner(white, red) {
+    if (white === red) return null;
+    return white < red ? 'white' : 'red';
+}
+
 class PinShot {
     constructor() {
         this.fallen = new Set();

@@ -5,7 +5,7 @@ Features
 Arcade-style graphics using HTML5 Canvas and p5.js 
 Realistic physics for ball collisions and movement
 Local two-player mode and a red AI opponent with three adjustable aiming-error levels
-Portrait touch layout, board rotation and fullscreen play
+Portrait touch layout, rotatable overhead view, 360-degree 3D view starting from the shooting end and front-facing pinball perspective, all playable in fullscreen
 Customizable table (dimensions and friction)
 Scoring and turn-based system
 Visual effects such as predicted ball trajectory
@@ -30,7 +30,7 @@ Move the mouse to adjust the direction and power of the shot.
 Click again to execute the shot.
 The cue ball starts entirely in the near half. The blue jack and the opposing ball can appear anywhere on the cloth. A first direct hit requires the entire target to be beyond the middle line. A far short-cushion return can reach a target in the near half. A foul uses the shot and scores zero.
 
-Send the opposing ball or jack into the pins: outer pins score 2 each and the center scores 5 alone or 4 with other pins. If your ball knocks down any standing pin, all points go to the opponent. A far short-cushion shot before contact (directly or via the long cushions) adds 1 per pin. The scoreboard adds the actual pin values; White plays once, then Red attempts the same layout with pins restored. After both shots the leading player wins if the target has been reached. A tie continues on a new layout.
+Send the opposing ball or jack into the pins: outer pins score 2 each and the center scores 5 alone or 4 with other pins. If your ball knocks down any standing pin, all points go to the opponent. A far short-cushion shot before contact (directly or via the long cushions) adds 1 per pin. The scoreboard adds the actual pin values; White plays once, then Red attempts the same layout with pins restored. After both shots the closer legal cue ball earns one additional point, measured against the final jack on its own attempt. Equal measurements or two fouls give no approach point. The leading player then wins if the target has been reached. A tie continues on a new layout.
 
 Customization
 You can modify various game parameters, including:

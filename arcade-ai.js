@@ -7,6 +7,45 @@ function* arcadeShots() {
     const diagonal = Math.hypot(width, height);
     const starts = [cue, ...[.55, .91].flatMap(x => [.16, .5, .84].map(y => ({x: x * width, y: y * height})))];
     let best;
+    function* consider(start, angle, speed) {
+        const a = new Ball(start.x, start.y, BALL_DIAMETER, 'red');
+        const b = new Ball(whiteBall.x, whiteBall.y, BALL_DIAMETER, 'white');
+        const jack = new Ball(jackBall.x, jackBall.y, JACK_DIAMETER, 'blue');
+        const trial = new PinShot();
+        a.applyForce(speed*Math.cos(angle), speed*Math.sin(angle));
+        let steps = 0;
+        while ((a.vx || a.vy || b.vx || b.vy || jack.vx || jack.vy) && !trial.foul) {
+            advanceShot(a, b, jack, trial);
+            if (++steps % 256 === 0) yield;
+        }
+        if (trial.foul) return;
+        const distance = approachDistance(a, jack);
+        const closest = approachWinner(whiteApproach, distance);
+        const net = (trial.drank ? -trial.points : trial.points) + (closest === 'red' ? 1 : closest === 'white' ? -1 : 0);
+        const power = 100 * speed * factor / diagonal;
+        if (!best || net > best.net || (net === best.net && distance < best.distance))
+            best = {x:start.x, y:start.y, angle, power, net, distance};
+    }
+
+    // Stop just short of the jack, directly or on a far-cushion return.
+    for (const start of starts) {
+        if (!validPlacement(start.x, start.y, whiteBall)) continue;
+        const bank = !canHitDirect(jackBall);
+        const imageX = bank ? r-(jackBall.x-r)/RESTITUTION : jackBall.x;
+        const angle = Math.atan2(jackBall.y-start.y, imageX-start.x);
+        let work = Math.max(1, Math.hypot(imageX-start.x,jackBall.y-start.y) - r - jackBall.radius);
+        if (bank) {
+            const toRail = (r-start.x)/Math.cos(angle);
+            const bounceY = start.y + toRail*Math.sin(angle);
+            const after = Math.hypot(jackBall.x-r, jackBall.y-bounceY);
+            const retained = 1 - (1-RESTITUTION**2)*Math.cos(angle)**2;
+            work = toRail + Math.max(0, after-r-jackBall.radius) / retained;
+        }
+        for (const scale of [.98, 1, 1.02]) {
+            yield* consider(start, angle, Math.min(diagonal/factor, Math.sqrt(2*drag*work)*scale));
+        }
+    }
+
     for (const objectBall of [whiteBall, jackBall]) {
         for (const pin of castle.pins) {
             const targets = [pin, {x: 2*r-pin.x, y: pin.y}, {x: 2*(width-r)-pin.x, y: pin.y},
@@ -35,21 +74,8 @@ function* arcadeShots() {
                         const required = Math.sqrt(2*drag*(approach + length/(transfer*transfer)));
                         for (const extra of [1.12, 1.65]) {
                             const speed = Math.min(diagonal/factor, Math.max(.6, required*extra));
-                            const a = new Ball(start.x, start.y, BALL_DIAMETER, 'red');
-                            const b = new Ball(whiteBall.x, whiteBall.y, BALL_DIAMETER, 'white');
-                            const jack = new Ball(jackBall.x, jackBall.y, JACK_DIAMETER, 'blue');
-                            const trial = new PinShot();
-                            a.applyForce(speed*Math.cos(angle), speed*Math.sin(angle));
-                            let steps = 0;
-                            while ((a.vx || a.vy || b.vx || b.vy || jack.vx || jack.vy) && !trial.foul) {
-                                advanceShot(a, b, jack, trial);
-                                if (++steps % 256 === 0) yield;
-                            }
-                            if (trial.foul) continue;
-                            const points = trial.drank ? -trial.points : trial.points;
-                            const score = points*1000 + (trial.contacted ? 10 : 0) - speed*factor/diagonal;
-                            if (!best || score > best.score) best = {x:start.x, y:start.y, angle, power:100*speed*factor/diagonal, score};
-                            if (points === 17) return best;
+                            yield* consider(start, angle, speed);
+                            if (best?.net === 18) return best;
                             yield;
                         }
                     }
