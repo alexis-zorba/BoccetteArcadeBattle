@@ -1,223 +1,65 @@
-<html>
+<!doctype html>
+<html lang="it">
 <head>
-<base href="https://boccettetrainingtable.netlify.app/">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Boccette & Matamà - Arcade Battle</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101c22">
+<title>Boccette &amp; Matamà - Arcade Battle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Monsieur+La+Doulaise&family=Press+Start+2P&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
-
-<style>
-body {
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    background-color: #2c3e50;
-    font-family: Arial, sans-serif;
-    color: #ecf0f1;
-    margin: 0;
-    padding: 0;
-}
-
-#game-container {
-    position: relative;
-    margin: 20px;
-}
-
-#pool-table {
-    background-color: #27ae60;
-    border: 20px solid #8b4513;
-    box-shadow: 0 0 20px rgba(0,0,0,0.5);
-}
-
-.diamond {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    background-color: #ecf0f1;
-    transform: rotate(45deg);
-}
-
-#instructions {
-    text-align: center;
-    margin-top: 10px;
-    margin-bottom: 20px;
-    font-size: 14px;
-    color: #ecf0f1;
-	font-family: "Quicksand", sans-serif;
-	font-optical-sizing: auto;
-	font-weight: <weight>;
-	font-style: normal;
-}
-
-#watermark {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 72px;
-	font-family: "Monsieur La Doulaise", cursive;
-	font-weight: 400;
-	font-style: normal;
-    color: rgba(255, 255, 255, 0.2);
-    pointer-events: none;
-    white-space: nowrap;
-}
-
-#credits {
-    margin-top: 10px;
-    margin-bottom: 10px;
-    font-size: 14px;
-    text-align: center;
-	font-family: "Quicksand", sans-serif;
-	font-optical-sizing: auto;
-	font-weight: 300;
-	font-style: normal;
-}
-
-#controls {
-	font-family: "Quicksand", sans-serif;
-	font-optical-sizing: auto;
-	font-weight: 300;
-	font-style: normal;
-    margin-top: 20px;
-    margin-bottom: 10px;
-    padding-top: 5px;
-    border-top: 0px solid #ecf0f1;
-}
-
-#controls input {
-    margin: 0 10px;
-    padding: 5px;
-}
-
-#controls button {
-	font-family: "Quicksand", sans-serif;
-	font-optical-sizing: auto;
-	font-weight: 300;
-	font-style: normal;
-    padding: 5px 10px;
-    background-color: #3498db;
-    color: white;
-    border: none;
-    cursor: pointer;
-}
-
-#controls button:hover {
-    background-color: #2980b9;
-}
-
-#message {
-	font-family: "Quicksand", sans-serif;
-	font-optical-sizing: auto;
-	font-weight: 300;
-	font-style: normal;
-	font-size: 24px;
-    position: absolute;
-    top: 30%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: red;
-    background-color: rgba(255, 255, 255, 0.8);
-    padding: 10px;
-    border-radius: 5px;
-    display: none;
-}
-#title {
-	font-family: "Bangers", system-ui;
-	font-weight: 400;
-	font-style: normal;
-    font-size: 48px;
-    color: #ffffff;
-    text-align: center;
-    margin-top: 10px;
-    margin-bottom: 3px;
-}
-#game-setup {
-	font-family: "Quicksand", sans-serif;
-	font-optical-sizing: auto;
-	font-weight: 300;
-    font-size: 20px;
-	font-style: normal;
-}
-#scoreboard {
-	font-family: "Bangers", system-ui;
-	font-weight: 400;
-	font-style: normal;
-    text-align: center;
-    font-size: 32px;
-    color: #ffffff;
-}
-#arcade-shot { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap: .6rem 1rem; padding:.65rem; max-width:100%; }
-#arcade-shot label { display:grid; font: 600 .85rem Quicksand,sans-serif; }
-#arcade-shot input { width: min(9rem,37vw); accent-color:#f6cb74; }
-#arcade-shot output { color:#ffe09f; }
-#game-container { max-width:calc(100% - 24px); height:auto !important; }
-#pool-table canvas { display:block; width:100% !important; height:auto !important; touch-action:none; }
-#watermark, #message { pointer-events:none; }
-#watermark { top:70% !important; max-width:100%; font-size:clamp(22px,6vw,72px); }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="arcade.css">
 </head>
 <body>
-<h1 id="title">Boccette & Matamà - Arcade Battle</h1>
-
-<div id="controls">
-    <label for="tableWidth">Larghezza (cm):</label>
-    <input type="number" id="tableWidth" value="277.0" min="100" max="500" step="0.1">
-    <label for="tableLength">Lunghezza (cm):</label>
-    <input type="number" id="tableLength" value="138.5" min="100" max="500" step="0.1">
-    <label for="friction">Coefficiente di scorrimento (0-1):</label>
-    <input type="number" id="friction" value="0.965" min="0.8" max="0.999" step="0.005">
-    <label for="difficultyLevel">Livello di difficoltà:</label>
-		<select id="difficultyLevel">
-			<option value="60">Dilettante</option>
-			<option value="40" selected>Amatore</option>
-			<option value="25">Maestro</option>
-			<option value="5">Grappa</option>
-		</select>
-	<label for="showGhost">Mostra traiettoria:</label>
-    <input type="checkbox" id="showGhost">
-	
-    <button onclick="updateTable()">Aggiorna</button>
-</div>
-
-<div id="instructions">
-    Trascina la tua boccetta per posizionarla. Clicca per mirare, allontanati per aumentare la forza e clicca per tirare. Puoi anche impostare il tiro con i cursori.
-</div>
-
-<div id="arcade-shot"><label>Partenza · corta Nino <output id="arc-across-value">—</output><input type="range" id="arc-across" min="0" max="40" step="0.1" disabled></label>
-<label>Partenza · lunga in diamanti <output id="arc-along-value">—</output><input type="range" id="arc-along" min="0" max="8" step="0.01" disabled></label>
-<label>Direzione <output id="arc-direction-value">—</output><input type="range" id="arc-direction" min="-180" max="180" step="0.1" disabled></label>
-<label>Forza <output id="arc-power-value">—</output><input type="range" id="arc-power" min="0" max="100" step="0.1" disabled></label>
-<button type="button" id="arc-shoot" disabled>Tira</button></div>
-<div id="game-container">
-    <div id="pool-table"></div>
-    <div id="watermark">Boccette & Matamà</div>
-</div>
-<table id="scoreboard" style="width: 100%;">
-    <tr>
-        <td id="whiteScore" style="color: white; text-align: center;">Bianco: 0</td>
-        <td id="game-setup">
-            <label for="numRounds">Numero di turni:</label>
-            <input type="number" id="numRounds" value="5" min="1" max="20">
-            <button onclick="startGame()">Inizia Partita</button>
-        </td>
-        <td id="redScore" style="color: red; text-align: center;">Rosso: 0</td>
-    </tr>
-	<tr>
-	    <div id="message"></div>
-	</tr>
-</table>
-
-
-<div id="credits">Developed by molder, for boccettari friends, in honor of Nino Agliolo.</div>
-
+<main id="arena">
+    <header><span>Boccette &amp; Matamà</span><h1>Arcade Battle</h1></header>
+    <div id="scoreboard" aria-label="Punteggio">
+        <span class="team white" id="whiteScore">Bianco 0</span>
+        <span id="round-label">Manche 1 / 5</span>
+        <span class="team red" id="redScore">Rosso 0</span>
+    </div>
+    <div id="board-stage"><div id="game-container"><div id="pool-table"></div></div></div>
+    <div id="message" role="status">Manda la boccia avversaria sul castello per fare punto.</div>
+    <section id="game-setup" aria-label="Partita">
+        <label><span id="mode-label">Partita</span><select id="opponent"><option value="ai">Contro l’AI</option><option value="local">Due giocatori</option></select></label>
+        <label id="level-label">Livello AI<select id="ai-level"><option value="principiante">Principiante</option><option value="amatore" selected>Amatore</option><option value="professionista">Professionista</option></select></label>
+        <button id="start-game" class="primary" type="button">Inizia partita</button>
+    </section>
+    <div id="arcade-shot" hidden>
+        <label>Corta Nino <output id="arc-across-value">—</output><input aria-label="Partenza sulla corta" type="range" id="arc-across" min="0" max="40" step="0.1" disabled></label>
+        <label>Lunga Nino <output id="arc-along-value">—</output><input aria-label="Partenza sulla lunga" type="range" id="arc-along" min="40" max="120" step="0.1" disabled></label>
+        <label>Direzione <output id="arc-direction-value">—</output><input type="range" id="arc-direction" min="-180" max="180" step="0.1" disabled></label>
+        <label>Forza <output id="arc-power-value">—</output><input type="range" id="arc-power" min="0" max="100" step="0.1" disabled></label>
+        <button type="button" class="primary" id="arc-shoot" disabled>Tira</button>
+    </div>
+    <div id="view-actions">
+        <button type="button" id="rotate-board">Ruota</button>
+        <button type="button" id="full-board">Schermo intero</button>
+        <label><input type="checkbox" id="showGhost"> Traiettoria</label>
+    </div>
+    <details id="instructions"><summary>Come si gioca</summary>
+        <p>Trascina la boccia del tuo colore per posizionarla. Tocca una volta per entrare in mira, poi tocca il bersaglio e rilascia per tirare. Più il bersaglio è lontano dalla tua boccia, maggiore è la forza. Puoi anche usare i quattro cursori e premere Tira.</p>
+        <p>Se solo la boccia avversaria colpisce il castello, guadagni un punto. Se ci arriva la tua, il punto va all’altro giocatore. Vince chi ha più punti dopo le manche scelte.</p>
+    </details>
+    <details id="settings"><summary>Impostazioni</summary>
+        <form id="controls">
+            <label>Manche per partita<input type="number" id="numRounds" value="5" min="1" max="20" required></label>
+            <label>Lato lungo (cm)<input type="number" id="tableWidth" value="277" min="100" max="500" step="0.1" required></label>
+            <label>Lato corto (cm)<input type="number" id="tableLength" value="138.5" min="100" max="500" step="0.1" required></label>
+            <label>Scorrimento<input type="number" id="friction" value="0.965" min="0.8" max="0.999" step="0.001" required></label>
+            <label>Potenza di lancio<select id="difficultyLevel"><option value="60">Dilettante</option><option value="40" selected>Amatore</option><option value="25">Maestro</option><option value="5">Grappa</option></select></label>
+            <fieldset><legend>Scarto massimo AI in gradi (±)</legend>
+                <label>Principiante<input type="number" data-error="principiante" value="3" min="0" max="180" step="0.1" required></label>
+                <label>Amatore<input type="number" data-error="amatore" value="1" min="0" max="180" step="0.1" required></label>
+                <label>Professionista<input type="number" data-error="professionista" value="0.1" min="0" max="180" step="0.1" required></label>
+            </fieldset>
+            <button type="submit">Applica impostazioni</button>
+        </form>
+    </details>
+    <footer>Di molder, per gli amici boccettari. In onore di Nino Agliolo.</footer>
+</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+<script src="arcade-ai.js"></script>
 <script>
 let TABLE_WIDTH = 1108; // 277cm * 4px/cm
 let TABLE_HEIGHT = 554; // 138.5cm * 4px/cm
@@ -232,6 +74,7 @@ const format = new Intl.NumberFormat('it-IT', {maximumFractionDigits:2});
 let isDragging = false;
 let canvas;
 let ghostPath = [];
+let ghostKey = '';
 let showGhost = false;
 let castle;
 let message;
@@ -244,8 +87,13 @@ let numRounds = 5;
 let currentRound = 1;
 let gameStarted = false;
 
-let messageQueue = [];
-let isDisplayingMessage = false;
+let versusAI = true, aiTimer = null;
+let portraitOverride = null;
+const portraitMedia = matchMedia('(orientation: portrait)');
+const portrait = () => portraitOverride ?? portraitMedia.matches;
+const byId = id => document.getElementById(id);
+const nameOf = team => team === 'white' ? 'Bianco' : versusAI ? 'AI rossa' : 'Rosso';
+const errors = { principiante: 3, amatore: 1, professionista: .1 };
 
 let isShotInProgress = false;
 let shotJustEnded = false;
@@ -256,26 +104,99 @@ let firstBallToCastle = null;
 let secondBallToCastle = null;
 
 function setup() {
+    message = byId('message');
+    const errorFields = [...document.querySelectorAll('[data-error]')];
+    try {
+        const saved = JSON.parse(localStorage.getItem('arcade-ai-errors'));
+        for (const field of errorFields) {
+            const value = saved?.[field.dataset.error];
+            if (Number.isFinite(value) && value >= 0 && value <= 180) {
+                field.value = errors[field.dataset.error] = value;
+            }
+        }
+    } catch {}
     updateTable();
-    message = document.getElementById('message');
-    updateDifficulty(); // Inizializza la difficoltà
-	document.getElementById('difficultyLevel').addEventListener('change', updateDifficulty);
+    byId('start-game').addEventListener('click', startGame);
+    byId('opponent').addEventListener('change', () => {
+        byId('level-label').hidden = byId('opponent').value !== 'ai';
+        if (!gameStarted && !whiteScore && !redScore) {
+            versusAI = byId('opponent').value === 'ai';
+            updateScoreboard();
+        }
+        fitBoard();
+    });
+    updateScoreboard();
+    byId('showGhost').addEventListener('change', () => { showGhost = byId('showGhost').checked; });
+    byId('controls').addEventListener('submit', event => {
+        event.preventDefault();
+        if (TABLE_WIDTH !== byId('tableWidth').valueAsNumber * 4 ||
+            TABLE_HEIGHT !== byId('tableLength').valueAsNumber * 4 || FRICTION !== byId('friction').valueAsNumber) {
+            if (gameStarted && !ready()) { showMessage('Applica le misure del tavolo quando tocca a te.'); return; }
+            updateTable();
+        }
+        for (const field of errorFields) errors[field.dataset.error] = field.valueAsNumber;
+        try { localStorage.setItem('arcade-ai-errors', JSON.stringify(errors)); } catch {}
+        byId('settings').open = false;
+    });
+    byId('rotate-board').addEventListener('click', () => { portraitOverride = !portrait(); fitBoard(); });
+    byId('full-board').addEventListener('click', async () => {
+        const enable = !document.body.classList.contains('focus');
+        setFocus(enable);
+        try {
+            if (enable && document.fullscreenEnabled) await document.documentElement.requestFullscreen();
+            else if (!enable && document.fullscreenElement) await document.exitFullscreen();
+        } catch { /* The viewport layout also works without native fullscreen. */ }
+    });
+    document.addEventListener('fullscreenchange', () => setFocus(Boolean(document.fullscreenElement)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setFocus(false); });
+    window.addEventListener('resize', fitBoard);
+    const observer = new ResizeObserver(fitBoard);
+    for (const id of ['scoreboard','message','arcade-shot','view-actions','game-setup']) observer.observe(byId(id));
+}
+
+function setFocus(enabled) {
+    document.body.classList.toggle('focus', enabled);
+    byId('full-board').textContent = enabled ? 'Esci da schermo intero' : 'Schermo intero';
+    fitBoard();
+}
+
+function fitBoard() {
+    const arena = byId('arena'), stage = byId('board-stage'), board = byId('game-container');
+    const style = getComputedStyle(arena);
+    const availableWidth = arena.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const w = TABLE_WIDTH + 24, h = TABLE_HEIGHT + 24;
+    let availableHeight = innerHeight * (portrait() ? .59 : .65);
+    if (document.body.classList.contains('focus')) {
+        const controls = [...arena.children].filter(el => el !== stage && el.offsetHeight);
+        availableHeight = arena.clientHeight - controls.reduce((sum, el) => sum + el.offsetHeight, 0)
+            - controls.length * parseFloat(style.rowGap) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - 3;
+    }
+    const scale = Math.min(availableWidth / (portrait() ? h : w), Math.max(100, availableHeight) / (portrait() ? w : h));
+    stage.style.width = (portrait() ? h : w) * scale + 'px';
+    stage.style.height = (portrait() ? w : h) * scale + 'px';
+    board.style.width = w + 'px';
+    board.style.height = h + 'px';
+    board.style.transform = (portrait() ? 'translateX(' + h * scale + 'px) rotate(90deg) ' : '') + 'scale(' + scale + ')';
 }
 
 function startGame() {
+    const rounds = byId('numRounds');
+    if (!rounds.checkValidity()) { byId('settings').open = true; rounds.reportValidity(); return; }
     clearTimeout(roundTimer);
+    clearTimeout(aiTimer);
     roundTimer = null;
-    numRounds = parseInt(document.getElementById('numRounds').value);
+    numRounds = rounds.valueAsNumber;
+    versusAI = byId('opponent').value === 'ai';
     gameStarted = true;
+    byId('arena').classList.add('playing');
+    byId('mode-label').textContent = 'Prossima partita';
+    byId('start-game').textContent = 'Ricomincia';
+    byId('arcade-shot').hidden = false;
     currentRound = 1;
-    whiteScore = 0;
-    redScore = 0;
-    currentPlayer = Math.random() < 0.5 ? 'white' : 'red';
-    updateScoreboard();
+    whiteScore = redScore = 0;
+    currentPlayer = Math.random() < .5 ? 'white' : 'red';
     resetBalls();
-    setTimeout(() => {
-        showMessage(`Inizia il giocatore ${currentPlayer === 'white' ? 'Bianco' : 'Rosso'}`, 3000);
-    }, 100);
+    fitBoard();
 }
 
 function updateTable() {
@@ -291,23 +212,14 @@ function updateTable() {
     canvas.parent('pool-table');
     bindCanvas(canvas.elt);
     
-    document.getElementById('game-container').style.width = TABLE_WIDTH + 40 + 'px';
-    document.getElementById('game-container').style.height = TABLE_HEIGHT + 40 + 'px';
-    
     castle = new Castle(width / 2, height / 2);
-    createDiamonds();
-    updateWatermarkPosition();
+    fitBoard();
     ballPath = [];
-    
-    if (gameStarted) {
-        resetBalls();
+    if (gameStarted) resetBalls();
+    else {
+        whiteBall = new Ball(width * .76, height * .35, BALL_DIAMETER, 'white');
+        redBall = new Ball(width * .31, height * .7, BALL_DIAMETER, 'red');
     }
-}
-
-function updateDifficulty() {
-    let difficultyLevel = document.getElementById('difficultyLevel').value;
-    console.log("Difficoltà impostata a: " + difficultyLevel);
-    // Qui puoi aggiungere altre azioni se necessario
 }
 
 function resetBalls() {
@@ -321,20 +233,43 @@ function resetBalls() {
     do {
         redBall = new Ball(random(BALL_DIAMETER / 2, width - BALL_DIAMETER / 2), random(BALL_DIAMETER / 2, height - BALL_DIAMETER / 2), BALL_DIAMETER, 'red');
     } while (castle.checkCollision(redBall) || dist(whiteBall.x, whiteBall.y, redBall.x, redBall.y) < BALL_DIAMETER);
-    syncShot();
+    beginTurn();
 }
 
-function updateWatermarkPosition() {
-    const watermark = document.getElementById('watermark');
-    watermark.style.top = (TABLE_HEIGHT * 0.75) + 'px';
+function beginTurn() {
+    clearTimeout(aiTimer);
+    pointer = null;
+    isDragging = false;
+    direction = power = 0;
+    updateScoreboard();
+    showMessage(aiTurn() ? 'L’AI prepara il tiro…' : 'Tocca a ' + nameOf(currentPlayer) + '.');
+    syncShot();
+    if (!aiTurn()) return;
+    const search = arcadeShots();
+    function advance() {
+        if (!turnOpen() || !aiTurn()) return;
+        const until = performance.now() + 8;
+        let step;
+        do { step = search.next(); } while (!step.done && performance.now() < until);
+        if (!step.done) { aiTimer = setTimeout(advance, 0); return; }
+        const choice = step.value;
+        const angle = choice ? choice.angle : Math.atan2(whiteBall.y - redBall.y, whiteBall.x - redBall.x);
+        if (choice) placeBall(choice.x, choice.y);
+        const error = (Math.random() * 2 - 1) * errors[byId('ai-level').value];
+        direction = ((angle * 180 / Math.PI + error + 360) % 360) - 180;
+        power = choice?.power ?? 15;
+        syncShot();
+        aiTimer = setTimeout(launchShot, 280);
+    }
+    aiTimer = setTimeout(advance, 300);
 }
 
 function draw() {
-    background('#27ae60');
+    background('#245c46');
     castle.display();
     createDiamonds();
     
-    if (!gameStarted) return;
+    if (!gameStarted) { whiteBall.display(); redBall.display(); return; }
     
     if (showGhost && ballPath.length > 0) {
         noFill();
@@ -372,6 +307,12 @@ function draw() {
 
     whiteBall.display();
     redBall.display();
+    if (ready()) {
+        const ball = activeBallNow();
+        noFill(); stroke('#eacb85'); strokeWeight(2);
+        circle(ball.x, ball.y, BALL_DIAMETER + 10);
+        strokeWeight(1);
+    }
 
     if (ready() && power > 0) {
         const ball = activeBallNow(), a = heading(), d = reach();
@@ -404,26 +345,18 @@ function draw() {
         handleShotEnd();
     }
 
-    if (isShotInProgress && areBallsStationary()) {
-        isShotInProgress = false;
-        shotJustEnded = true;
-    }
-
-    if (shotJustEnded) {
-        shotJustEnded = false;
-        handleShotEnd();
-    }
-	
 }
 
 function activeBallNow() { return currentPlayer === 'white' ? whiteBall : redBall; }
-function ready() { return gameStarted && !isShotInProgress && !roundTimer; }
+function aiTurn() { return versusAI && currentPlayer === 'red'; }
+function turnOpen() { return gameStarted && !isShotInProgress && !roundTimer; }
+function ready() { return turnOpen() && !aiTurn(); }
 function heading() { return Math.PI + direction * Math.PI / 180; }
 function reach() { return power * Math.hypot(width, height) / 100; }
 
 function syncShot() {
     const ball = activeBallNow(), r = BALL_DIAMETER / 2;
-    const values = ball ? [40 * (height-r-ball.y)/(height-2*r), 8 * (width-r-ball.x)/(width-2*r), direction, power] : [];
+    const values = ball ? [40 * (height-r-ball.y)/(height-2*r), 40 + 80 * (width-r-ball.x)/(width-2*r), direction, power] : [];
     shotFields.forEach((field,i) => {
         if (ball) field.value = values[i];
         field.disabled = !ready();
@@ -431,15 +364,19 @@ function syncShot() {
     });
     document.getElementById('arc-shoot').disabled = !ready() || !power;
 }
-function placeBall(x,y) {
-    const ball = activeBallNow(), other = ball === whiteBall ? redBall : whiteBall, r = ball.radius;
-    const point = {x, y, radius:r};
-    if (x>=r && x<=width-r && y>=r && y<=height-r && Math.hypot(x-other.x,y-other.y)>=BALL_DIAMETER && !castle.checkCollision(point)) {
-        ball.x=x; ball.y=y;
-    }
+function validPlacement(x, y, other) {
+    const r = BALL_DIAMETER / 2;
+    return x >= r && x <= width-r && y >= r && y <= height-r &&
+        Math.hypot(x-other.x,y-other.y) >= BALL_DIAMETER && !castle.checkCollision({ x, y, radius:r });
 }
-function fire() {
-    if (!ready() || !power) return;
+function placeBall(x,y) {
+    const ball = activeBallNow(), other = ball === whiteBall ? redBall : whiteBall;
+    if (validPlacement(x,y,other)) { ball.x=x; ball.y=y; }
+}
+function fire() { if (ready()) launchShot(); }
+function launchShot() {
+    if (!turnOpen() || !power) return;
+    showMessage(nameOf(currentPlayer) + ' tira.');
     const speed = reach() / +document.getElementById('difficultyLevel').value;
     activeBallNow().applyForce(speed * Math.cos(heading()), speed * Math.sin(heading()));
     isDragging = false;
@@ -452,7 +389,7 @@ shotFields.forEach((field,i) => field.addEventListener('input', () => {
     isDragging = false;
     const b = activeBallNow(), value = field.valueAsNumber, r = b.radius;
     if (i===0) placeBall(b.x,height-r-value*(height-2*r)/40);
-    if (i===1) placeBall(width-r-value*(width-2*r)/8,b.y);
+    if (i===1) placeBall(width-r-(value-40)*(width-2*r)/80,b.y);
     if (i===2) direction = value;
     if (i===3) power = value;
     syncShot();
@@ -460,7 +397,8 @@ shotFields.forEach((field,i) => field.addEventListener('input', () => {
 function bindCanvas(el) {
     function point(e) {
         const box=el.getBoundingClientRect();
-        return {x:(e.clientX-box.left)*width/box.width, y:(e.clientY-box.top)*height/box.height};
+        const u = (e.clientX-box.left)/box.width, v = (e.clientY-box.top)/box.height;
+        return portrait() ? { x:v*width, y:(1-u)*height } : { x:u*width, y:v*height };
     }
     function aim(p) {
         const b=activeBallNow(), dx=b.x-p.x, dy=b.y-p.y;
@@ -471,7 +409,9 @@ function bindCanvas(el) {
     el.addEventListener('pointerdown', e => {
         if (!ready() || !e.isPrimary || e.button!==0) return;
         const p=point(e), ball=activeBallNow();
-        pointer={id:e.pointerId, start:p, relocate:!isDragging && Math.hypot(p.x-ball.x,p.y-ball.y)<ball.radius+5, moved:false};
+        const hitRadius = Math.max(ball.radius + 5, (e.pointerType === 'touch' ? 22 : 8) *
+            (portrait() ? height : width) / el.getBoundingClientRect().width);
+        pointer={id:e.pointerId, start:p, relocate:!isDragging && Math.hypot(p.x-ball.x,p.y-ball.y)<hitRadius, moved:false};
         el.setPointerCapture(e.pointerId);
         if (isDragging) aim(p);
     });
@@ -491,6 +431,7 @@ function bindCanvas(el) {
         if (isDragging) { aim(p); fire(); }
         else { isDragging=true; aim(p); }
     });
+    el.addEventListener('pointercancel', () => { pointer=null; isDragging=false; });
     el.addEventListener('lostpointercapture', e => { if(pointer?.id===e.pointerId) pointer=null; });
 }
 
@@ -517,12 +458,21 @@ function handleShotEnd() {
     secondBallToCastle = null;
 }
 
+function railLabel(value, x, y, half) {
+    push();
+    translate(x, y);
+    if (portrait()) rotate(-PI / 2);
+    noStroke(); fill(half ? '#c1cbd0' : '#f5ca7b'); textSize(20); textAlign(CENTER, CENTER);
+    text(value, 0, 0);
+    pop();
+}
+
 function createDiamonds() {
     fill(255);
     noStroke();
     for (let i = 0; i < 9; i++) {
         let x = BALL_DIAMETER / 2 + i * (width-BALL_DIAMETER) / 8;
-        push(); noStroke(); fill(i % 2 ? '#acb6bd' : '#ebbf69'); textAlign(CENTER,BOTTOM); textSize(15); text(8-i,x,height-3); pop();
+        if (i < 8) railLabel(120-10*i, Math.max(19, x), height-18, i % 2);
         fill(i % 2 ? '#acb6bd' : '#ebbf69');
         push();
         translate(x, 0);
@@ -539,7 +489,7 @@ function createDiamonds() {
     
     for (let i = 0; i <= 4; i++) {
         let y = BALL_DIAMETER / 2 + i * (height-BALL_DIAMETER) / 4;
-        push(); noStroke(); fill(i % 2 ? '#acb6bd' : '#ebbf69'); textAlign(RIGHT,CENTER); textSize(15); text(40-i*10,width-5,y); pop();
+        railLabel(40-i*10, width-18, y, i % 2);
         fill(i % 2 ? '#acb6bd' : '#ebbf69');
         push();
         translate(0, y);
@@ -556,16 +506,21 @@ function createDiamonds() {
 }
 
 function drawGhostPath() {
-    let activeBall = currentPlayer === 'white' ? whiteBall : redBall;
-    let ghostBall = new Ball(activeBall.x, activeBall.y, BALL_DIAMETER, activeBall.color);
-    let difficultyFactor = parseFloat(document.getElementById('difficultyLevel').value);
-    const speed = reach() / difficultyFactor;
-    ghostBall.applyForce(speed * Math.cos(heading()), speed * Math.sin(heading()));
-
-    ghostPath = [];
-    while (abs(ghostBall.vx) > 0.01 || abs(ghostBall.vy) > 0.01) {
-        ghostBall.update();
-        ghostPath.push({x: ghostBall.x, y: ghostBall.y});
+    const ball = activeBallNow();
+    const speed = reach() / Number(byId('difficultyLevel').value);
+    const key = [ball.x, ball.y, direction, speed, FRICTION, width, height].join('/');
+    if (ghostKey !== key) {
+        ghostKey = key;
+        const ghost = new Ball(ball.x, ball.y, BALL_DIAMETER, ball.color);
+        ghost.applyForce(speed * Math.cos(heading()), speed * Math.sin(heading()));
+        ghostPath = [{ x: ghost.x, y: ghost.y }];
+        while (ghost.vx || ghost.vy) {
+            const vx = ghost.vx, vy = ghost.vy;
+            ghost.update();
+            if (vx * ghost.vx < 0 || vy * ghost.vy < 0 || (!ghost.vx && !ghost.vy)) {
+                ghostPath.push({ x: ghost.x, y: ghost.y });
+            }
+        }
     }
 
     noFill();
@@ -577,29 +532,7 @@ function drawGhostPath() {
     endShape();
 }
 
-function showMessage(text, duration = 2000) {
-    messageQueue.push({ text, duration });
-    if (!isDisplayingMessage) {
-        displayNextMessage();
-    }
-}
-
-function displayNextMessage() {
-    if (messageQueue.length === 0) {
-        isDisplayingMessage = false;
-        return;
-    }
-
-    isDisplayingMessage = true;
-    let { text, duration } = messageQueue.shift();
-    message.textContent = text;
-    message.style.display = 'block';
-    
-    setTimeout(() => {
-        message.style.display = 'none';
-        setTimeout(displayNextMessage, 100); // Breve pausa tra i messaggi
-    }, duration);
-}
+function showMessage(text) { message.textContent = text; }
 
 function areBallsStationary() {
     return (Math.abs(whiteBall.vx) < 0.01 && Math.abs(whiteBall.vy) < 0.01 &&
@@ -608,46 +541,39 @@ function areBallsStationary() {
 
 function switchPlayer() {
     currentPlayer = currentPlayer === 'white' ? 'red' : 'white';
-    direction = power = 0;
-    syncShot();
-    showMessage(`Turno del giocatore ${currentPlayer === 'white' ? 'Bianco' : 'Rosso'}`, 2000);
+    beginTurn();
 }
 
 function endTurn(winner) {
-    if (winner === 'white') {
-        whiteScore++;
-    } else {
-        redScore++;
-    }
+    if (winner === 'white') whiteScore++;
+    else redScore++;
     updateScoreboard();
-    
-    // Mostra il messaggio di punto
-    showMessage(`Punto al giocatore ${winner === 'white' ? 'Bianco' : 'Rosso'}!`, 2000);
-    
-    if (currentRound < numRounds) {
+    showMessage('Punto a ' + nameOf(winner) + '.');
+    roundTimer = setTimeout(() => {
+        roundTimer = null;
+        if (currentRound === numRounds) { endGame(); return; }
         currentRound++;
-        roundTimer = setTimeout(() => {
-            roundTimer = null;
-            currentPlayer = winner;
-            resetBalls();  // Il vincitore inizia il prossimo turno
-            showMessage(`Turno ${currentRound}. Inizia il giocatore ${currentPlayer === 'white' ? 'Bianco' : 'Rosso'}`, 3000);
-        }, 2100);  // Aggiungiamo un piccolo ritardo per assicurarci che il messaggio di punto sia visualizzato completamente
-    } else {
-        roundTimer = setTimeout(endGame, 2100);  // Ritardiamo la fine del gioco per assicurarci che il messaggio di punto sia visualizzato
-    }
+        currentPlayer = winner;
+        resetBalls();
+    }, 850);
+    syncShot();
 }
 
 function updateScoreboard() {
-    document.getElementById('whiteScore').textContent = `Bianco: ${whiteScore}`;
-    document.getElementById('redScore').textContent = `Rosso: ${redScore}`;
+    byId('whiteScore').textContent = 'Bianco ' + whiteScore;
+    byId('redScore').textContent = nameOf('red') + ' ' + redScore;
+    byId('round-label').textContent = 'Manche ' + currentRound + ' / ' + numRounds;
 }
 
 function endGame() {
-    roundTimer = null;
     gameStarted = false;
     syncShot();
-    let winner = whiteScore > redScore ? 'Bianco' : (redScore > whiteScore ? 'Rosso' : 'Pareggio');
-    showMessage(`Gioco terminato! ${winner === 'Pareggio' ? 'Pareggio!' : 'Vince ' + winner}`, 5000);
+    byId('arena').classList.remove('playing');
+    byId('mode-label').textContent = 'Partita';
+    byId('arcade-shot').hidden = true;
+    byId('start-game').textContent = 'Gioca ancora';
+    showMessage(whiteScore === redScore ? 'Partita conclusa in parità.' : 'Vince ' + nameOf(whiteScore > redScore ? 'white' : 'red') + '!');
+    fitBoard();
 }
 
 class Ball {
@@ -701,7 +627,7 @@ class Ball {
     }
     
     display() {
-        fill(this.color);
+        fill(this.color === 'white' ? '#fff3d4' : '#f16d69');
         noStroke();
         ellipse(this.x, this.y, this.diameter);
     }
@@ -718,6 +644,13 @@ class Castle {
         this.y = y;
         this.pinRadius = 2;
         this.distance = 24;
+        this.pins = [
+            {x: this.x, y: this.y},
+            {x: this.x - this.distance, y: this.y},
+            {x: this.x + this.distance, y: this.y},
+            {x: this.x, y: this.y - this.distance},
+            {x: this.x, y: this.y + this.distance}
+        ];
     }
 
     display() {
@@ -731,17 +664,9 @@ class Castle {
     }
 
 	checkCollision(ball) {
-        let pins = [
-            {x: this.x, y: this.y},
-            {x: this.x - this.distance, y: this.y},
-            {x: this.x + this.distance, y: this.y},
-            {x: this.x, y: this.y - this.distance},
-            {x: this.x, y: this.y + this.distance}
-        ];
-
-        for (let pin of pins) {
-            let d = dist(ball.x, ball.y, pin.x, pin.y);
-            if (d < ball.radius + this.pinRadius) {
+        for (const pin of this.pins) {
+            const d2 = (ball.x - pin.x) ** 2 + (ball.y - pin.y) ** 2;
+            if (d2 < (ball.radius + this.pinRadius) ** 2) {
                 return true;
             }
         }

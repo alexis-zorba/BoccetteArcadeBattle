@@ -4,7 +4,8 @@ Features
 
 Arcade-style graphics using HTML5 Canvas and p5.js 
 Realistic physics for ball collisions and movement
-Two-player game mode
+Local two-player mode and a red AI opponent with three adjustable aiming-error levels
+Portrait touch layout, board rotation and fullscreen play
 Customizable table (dimensions and friction)
 Scoring and turn-based system
 Visual effects such as predicted ball trajectory
@@ -23,7 +24,7 @@ Open the index.html file in a modern web browser.
 How to Play
 
 Configure the table dimensions and friction coefficient (optional).
-Click "Start Game".
+Choose the red AI opponent or two local players, then start the match.
 Click on your colored ball to initiate the shot.
 Move the mouse to adjust the direction and power of the shot.
 Click again to execute the shot.
@@ -39,8 +40,8 @@ Visual appearance (by modifying the CSS)
 Code Structure
 
 index.html: HTML structure of the game
-<style>: Embedded CSS for game styling
-<script>: JavaScript code for game logic
+arcade.css: Responsive table and controls
+arcade-ai.js: Candidate shots simulated with the same physics as the match
 
 Main Components
 

@@ -1,0 +1,48 @@
+:root { color-scheme: dark; --bg: #101c22; --panel: #192b32; --line: #395058; --cream: #fff4d8; --gold: #f5ca7b; --muted: #b7c9c8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--cream); font: 600 1rem/1.35 Quicksand, system-ui, sans-serif; }
+#arena { width: min(100%, 1160px); margin: auto; padding: 1rem clamp(.55rem, 2vw, 1.5rem); display: flex; flex-direction: column; gap: .55rem; }
+header { display: flex; align-items: baseline; gap: .7rem; }
+header span, footer { color: var(--muted); font-size: .82rem; }
+h1 { margin: 0; font: 400 clamp(1.7rem, 4vw, 2.8rem)/1 Bangers, system-ui; letter-spacing: .03em; }
+#scoreboard { display: flex; justify-content: center; align-items: center; gap: clamp(.85rem, 4vw, 3rem); font-variant-numeric: tabular-nums; }
+.team { display: flex; align-items: center; gap: .4rem; }
+.team::before { content: ''; width: .75rem; height: .75rem; border-radius: 50%; background: #fff3d4; }
+.team.red::before { background: #fc7974; }
+#round-label { font-size: .8rem; color: var(--muted); }
+#board-stage { position: relative; margin-inline: auto; flex: none; }
+#game-container { position: absolute; transform-origin: 0 0; border: 12px solid #845c3e; border-radius: 10px; overflow: hidden; background: #245c46; }
+#pool-table canvas { display: block; touch-action: none; }
+#message { min-height: 1.4em; text-align: center; color: var(--gold); font-size: .9rem; }
+button, select, input { font: inherit; }
+button, select, input[type=number] { border-radius: .55rem; border: 1px solid var(--line); background: var(--panel); color: var(--cream); padding: .48rem .7rem; min-height: 42px; }
+button { cursor: pointer; font-weight: 700; }
+button:disabled, input:disabled { opacity: .48; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.primary { background: var(--gold); color: #22241d; border-color: var(--gold); }
+#game-setup, #view-actions { display: flex; align-items: end; justify-content: center; flex-wrap: wrap; gap: .45rem .7rem; }
+#game-setup label, #controls label { display: grid; gap: .2rem; color: var(--muted); font-size: .82rem; }
+#arcade-shot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: .3rem .9rem; align-items: center; padding: .5rem .7rem; background: var(--panel); border-radius: .65rem; }
+#arena.playing #game-setup { order: 2; }
+#view-actions, details, footer { order: 3; }
+#arcade-shot label { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: .83rem; }
+#arcade-shot output { color: var(--gold); font-variant-numeric: tabular-nums; }
+#arcade-shot input { grid-column: span 2; width: 100%; height: 28px; margin: 0; accent-color: var(--gold); }
+#view-actions { align-items: center; font-size: .86rem; }
+#view-actions label { display: flex; align-items: center; gap: .25rem; min-height: 42px; }
+details { border-top: 1px solid var(--line); padding: .45rem .2rem; color: var(--muted); font-size: .9rem; }
+summary { cursor: pointer; color: var(--cream); padding: .25rem 0; }
+#controls, fieldset { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; }
+#controls { padding-block: .6rem; }
+#controls input[type=number] { width: 6rem; }
+fieldset { margin: 0; border: 1px solid var(--line); border-radius: .5rem; }
+footer { text-align: center; padding: .4rem; }
+body.focus #arena { position: fixed; inset: 0; z-index: 3; width: 100%; height: 100dvh; overflow: auto; gap: .2rem; padding: max(.3rem, env(safe-area-inset-top)) max(.4rem, env(safe-area-inset-right)) max(.3rem, env(safe-area-inset-bottom)) max(.4rem, env(safe-area-inset-left)); background: var(--bg); }
+body.focus :is(header, details, footer), body.focus #arena.playing #game-setup { display: none; }
+@media(max-width: 700px) {
+    #arena { padding: .55rem; gap: .4rem; }
+    #arcade-shot { grid-template-columns: 1fr 1fr; gap: .1rem .75rem; }
+    #arc-shoot { grid-column: span 2; }
+    #game-setup { gap: .35rem; }
+}
