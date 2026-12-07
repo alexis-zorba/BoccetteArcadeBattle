@@ -2,7 +2,7 @@
 
 function* arcadeShots() {
     const cue = redBall, r = cue.radius;
-    const drag = (1 - FRICTION) * .1;
+    const drag = (1 - shotTuning.cloth) * .1;
     const factor = launchFactor;
     const diagonal = Math.hypot(width, height);
     const starts = [cue, ...[.55, .91].flatMap(x => [.16, .5, .84].map(y => ({x: x * width, y: y * height})))];

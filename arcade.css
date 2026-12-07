@@ -152,7 +152,7 @@ details a { color: var(--gold); }
 @media(max-width: 700px) {
     #view-actions, #view-actions:has(#rotate-board[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .view-flags { grid-column: 1 / -1; }
-    #rotate-board[hidden] + #full-board { grid-column: 1 / -1; }
+    #view-actions:has(#rotate-board:not([hidden])) #open-tuning { grid-column: 1 / -1; }
 }
 #round-result {
     width: min(25rem, calc(100vw - 24px));
@@ -181,3 +181,27 @@ details a { color: var(--gold); }
 #result-approach { font: 400 .8rem/1.5 var(--pixel); color: var(--aqua); }
 #result-measures { font-size: .83rem; color: #d3dfdf; }
 #round-next { margin-top: 1rem; width: 100%; }
+#tuning-dialog {
+    width: min(28rem, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    background: #18243a;
+    color: var(--cream);
+    border: 3px solid var(--aqua);
+    padding: clamp(.85rem, 3vw, 1.4rem);
+}
+#tuning-dialog::backdrop { background: rgb(5 13 23 / 70%); }
+#tuning-form, .tuning-sliders { display: grid; gap: .75rem; }
+#tuning-form h2 { margin: 0; font: 400 1.4rem/1.1 var(--pixel); color: var(--gold); }
+#tuning-form p { margin: 0; }
+#tuning-form label { display: grid; gap: .2rem; }
+#tuning-name { min-height: 44px; min-width: 0; border: 2px solid #69828e; padding: .45rem .6rem; color: var(--cream); background: #192936; }
+.tuning-sliders { padding-block: .7rem; border-block: 1px solid var(--line); }
+.tuning-sliders label { grid-template-columns: 1fr auto; }
+.tuning-sliders output { color: var(--aqua); font-variant-numeric: tabular-nums; }
+.tuning-sliders input, .tuning-sliders small { grid-column: 1 / -1; }
+.tuning-sliders input { width: 100%; margin: 0; min-height: 28px; accent-color: var(--aqua); }
+.tuning-sliders small, #tuning-form p { color: var(--muted); font-size: .9rem; }
+#tuning-status:empty { display: none; }
+.tuning-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.tuning-actions button { flex: 1 1 auto; }

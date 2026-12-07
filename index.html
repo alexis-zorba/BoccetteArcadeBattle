@@ -40,6 +40,21 @@
         <p id="result-measures"></p>
         <button id="round-next" class="primary" type="button" autofocus>Prossimo tiro</button>
     </dialog>
+    <dialog id="tuning-dialog" aria-labelledby="tuning-title">
+        <form id="tuning-form">
+            <h2 id="tuning-title">Preferenze tiro</h2>
+            <p>Salva fino a tre configurazioni in questo browser. I valori si applicano dal prossimo tiro.</p>
+            <label>Configurazione <select id="tuning-slot"><option value="0">Personale 1</option><option value="1">Personale 2</option><option value="2">Personale 3</option></select></label>
+            <label>Nome <input id="tuning-name" maxlength="32" placeholder="Es. Panno di casa"></label>
+            <div class="tuning-sliders">
+                <label>Sensibilità mouse e tocco <output for="pointerGain"></output><input id="pointerGain" type="range" min="0.5" max="2.5" step="0.05" value="1"><small id="pointer-example"></small></label>
+                <label>Scorrimento del panno <output for="cloth"></output><input id="cloth" type="range" min="0.8" max="0.999" step="0.001" value="0.965"><small>Più alto = più strada a parità di forza.</small></label>
+                <label>Presa di sponda <output for="railGrip"></output><input id="railGrip" type="range" min="0" max="0.15" step="0.0005" value="0.0125"><small>Regola la presa tra gomma e boccia. A zero puoi ripetere il confronto senza effetto.</small></label>
+            </div>
+            <p id="tuning-status" role="status"></p>
+            <div class="tuning-actions"><button type="button" id="tuning-reset">Valori di base</button><button type="button" id="tuning-cancel">Annulla</button><button type="submit" class="primary">Salva e usa</button></div>
+        </form>
+    </dialog>
     <div id="message" role="status">Accosta al pallino o cerca i punti del castello.</div>
     <section id="game-setup" aria-label="Partita">
         <label><span id="mode-label">Partita</span><select id="opponent"><option value="ai">Contro l’AI</option><option value="local">Due giocatori</option></select></label>
@@ -63,6 +78,7 @@
         <label id="orbit-control" hidden>Ruota 3D <input id="orbit-angle" aria-label="Angolo della vista 3D" type="range" min="-180" max="180" step="1" value="0"><output id="orbit-value" for="orbit-angle">0°</output></label>
         <button type="button" id="rotate-board" hidden>Ruota</button>
         <button type="button" id="full-board">Schermo intero</button>
+        <button type="button" id="open-tuning" aria-haspopup="dialog" aria-controls="tuning-dialog">Preferenze tiro</button>
         <div class="view-flags">
             <label><input type="checkbox" id="showGhost"> Traiettoria</label>
             <label title="Mostra la scala Nino di cinque in cinque sulle sponde"><input type="checkbox" id="show-ruler"> Righello</label>
@@ -77,11 +93,10 @@
         <p>Bianco e Rosso tirano una volta a testa, a turno. Ogni tiro propone una nuova disposizione del pallino e della boccia avversaria. A bocce ferme si assegnano i punti dei birilli e 1 punto al colore più vicino al pallino, anche se la boccia più vicina è quella avversaria. A pari distanza al decimo di millimetro l’accosto vale zero. Un tiro bruciato vale zero per entrambi. Il riquadro mostra i punti del tiro e il totale. Premi il pulsante per passare all’altro giocatore. Vince chi raggiunge il traguardo in vantaggio. In parità si continua.</p>
     </details>
     <details id="settings"><summary>Impostazioni</summary>
-        <p>Misure, scorrimento e potenza si applicano dalla prossima partita.</p>
+        <p>Misure e potenza si applicano dalla prossima partita.</p>
         <form id="controls">
             <label>Lato lungo (cm)<input type="number" id="tableWidth" value="277" min="100" max="500" step="0.1" required></label>
             <label>Lato corto (cm)<input type="number" id="tableLength" value="138.5" min="100" max="500" step="0.1" required></label>
-            <label>Scorrimento<input type="number" id="friction" value="0.965" min="0.8" max="0.999" step="0.001" required></label>
             <label>Potenza di lancio<select id="difficultyLevel"><option value="60">Dilettante</option><option value="40" selected>Amatore</option><option value="25">Maestro</option><option value="5">Grappa</option></select></label>
             <fieldset><legend>Scarto massimo AI in gradi (±)</legend>
                 <label>Principiante<input type="number" data-error="principiante" value="3" min="0" max="180" step="0.1" required></label>
@@ -94,6 +109,7 @@
     <footer>Di molder, per gli amici boccettari. In onore di Nino Agliolo.</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+<script src="arcade-preferences.js"></script>
 <script src="arcade-score.js"></script>
 <script src="arcade-ai.js"></script>
 <script src="arcade-view.js"></script>
@@ -101,9 +117,7 @@
 let TABLE_WIDTH = 1108; // 277cm * 4px/cm
 let TABLE_HEIGHT = 554; // 138.5cm * 4px/cm
 const BALL_DIAMETER = 23.2; // 58mm * 4px/cm * 0.1cm/mm
-let FRICTION = 0.90;
 const RESTITUTION = 0.8;
-const RAIL_GRIP = 0.0125;
 const SPIN_RETENTION = 0.999;
 
 const JACK_DIAMETER = BALL_DIAMETER * 54 / 58;
@@ -176,6 +190,11 @@ function setup() {
             }
         }
     } catch {}
+    bindShotPreferences(() => {
+        pointer = null;
+        isDragging = false;
+        syncShot();
+    });
     updateTable();
     byId('start-game').addEventListener('click', startGame);
     const result = byId('round-result');
@@ -228,7 +247,7 @@ function setup() {
         } catch { /* The viewport layout also works without native fullscreen. */ }
     });
     document.addEventListener('fullscreenchange', () => setFocus(Boolean(document.fullscreenElement)));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !result.open) setFocus(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !result.open && !byId('tuning-dialog').open) setFocus(false); });
     window.addEventListener('resize', fitBoard);
     const observer = new ResizeObserver(fitBoard);
     for (const id of ['scoreboard','message','arcade-shot','view-actions','game-setup']) observer.observe(byId(id));
@@ -301,7 +320,6 @@ function updateTable() {
     TABLE_WIDTH = document.getElementById('tableWidth').value * 4;
     TABLE_HEIGHT = document.getElementById('tableLength').value * 4;
     launchFactor = Number(byId('difficultyLevel').value);
-    FRICTION = parseFloat(document.getElementById('friction').value);
     showGhost = document.getElementById('showGhost').checked;
 
     if (canvas) {
@@ -465,6 +483,7 @@ function syncShot() {
         field.disabled = !ready();
         document.getElementById(field.id+'-value').value = ball ? format.format(field.valueAsNumber) + (i===2?'°':i===3?'%':'') : '—';
     });
+    byId('open-tuning').disabled = gameStarted && !ready();
     document.getElementById('arc-shoot').disabled = !ready() || !power;
 }
 function validPlacement(x, y, other) {
@@ -511,7 +530,7 @@ function bindCanvas(el) {
     function aim(p) {
         const b=activeBallNow(), dx=b.x-p.x, dy=b.y-p.y;
         direction=Math.round(Math.atan2(dy,dx)*1800/Math.PI)/10;
-        power=Math.min(100, Math.round(1000*Math.hypot(dx,dy)/Math.hypot(width,height))/10);
+        power=Math.round(10 * pointerPower(Math.hypot(dx,dy), Math.hypot(width,height))) / 10;
         syncShot();
     }
     el.addEventListener('pointerdown', e => {
@@ -673,7 +692,7 @@ function createDiamonds() {
 function getGhostPath() {
     const ball = activeBallNow();
     const speed = reach() / launchFactor;
-    const key = [ball.x, ball.y, direction, speed, FRICTION, width, height].join('/');
+    const key = [ball.x, ball.y, direction, speed, shotTuning.cloth, shotTuning.railGrip, width, height].join('/');
     if (ghostKey !== key) {
         ghostKey = key;
         const ghost = new Ball(ball.x, ball.y, BALL_DIAMETER, ball.color);
@@ -749,7 +768,7 @@ class Ball {
         this.hitRail = true;
         const normalImpulse = -(1 + RESTITUTION) * normal;
         const slip = -this.vx * ny + this.vy * nx - this.radius * this.spin;
-        const limit = RAIL_GRIP * normalImpulse;
+        const limit = shotTuning.railGrip * normalImpulse;
         // Tangential impulse per unit mass for a solid sphere, I = 2/5 m r².
         const impulse = Math.max(-limit, Math.min(limit, -slip / 3.5));
         this.vx += normalImpulse * nx - impulse * ny;
@@ -785,7 +804,7 @@ class Ball {
 
         let speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
         if (speed > 0) {
-            let frictionMagnitude = (1 - FRICTION) * 0.1 * dt;
+            let frictionMagnitude = (1 - shotTuning.cloth) * 0.1 * dt;
             let frictionX = (this.vx / speed) * frictionMagnitude;
             let frictionY = (this.vy / speed) * frictionMagnitude;
             this.vx = Math.sign(this.vx) * Math.max(0, Math.abs(this.vx) - Math.abs(frictionX));
