@@ -103,6 +103,8 @@ let TABLE_HEIGHT = 554; // 138.5cm * 4px/cm
 const BALL_DIAMETER = 23.2; // 58mm * 4px/cm * 0.1cm/mm
 let FRICTION = 0.90;
 const RESTITUTION = 0.8;
+const RAIL_GRIP = 0.0125;
+const SPIN_RETENTION = 0.999;
 
 const JACK_DIAMETER = BALL_DIAMETER * 54 / 58;
 let whiteBall, redBall, jackBall;
@@ -678,10 +680,12 @@ function getGhostPath() {
         ghost.applyForce(speed * Math.cos(heading()), speed * Math.sin(heading()));
         ghostPath = [{ x: ghost.x, y: ghost.y }];
         while (ghost.vx || ghost.vy) {
-            const vx = ghost.vx, vy = ghost.vy;
-            ghost.update();
-            if (vx * ghost.vx < 0 || vy * ghost.vy < 0 || (!ghost.vx && !ghost.vy)) {
-                ghostPath.push({ x: ghost.x, y: ghost.y });
+            const steps = shotSubsteps(Math.max(Math.abs(ghost.vx), Math.abs(ghost.vy)), ghost.radius);
+            for (let i = 0; i < steps && (ghost.vx || ghost.vy); i++) {
+                ghost.update(1 / steps);
+                if (ghost.hitRail || (!ghost.vx && !ghost.vy)) {
+                    ghostPath.push({ x: ghost.x, y: ghost.y });
+                }
             }
         }
     }
@@ -733,33 +737,51 @@ class Ball {
         this.radius = diameter / 2;
         this.vx = 0;
         this.vy = 0;
+        this.spin = 0;
+        this.hitRail = false;
         this.color = color;
         this.mass = (diameter / BALL_DIAMETER) ** 3;
+    }
+
+    bounce(nx, ny) {
+        const normal = this.vx * nx + this.vy * ny;
+        if (normal >= 0) return;
+        this.hitRail = true;
+        const normalImpulse = -(1 + RESTITUTION) * normal;
+        const slip = -this.vx * ny + this.vy * nx - this.radius * this.spin;
+        const limit = RAIL_GRIP * normalImpulse;
+        // Tangential impulse per unit mass for a solid sphere, I = 2/5 m r².
+        const impulse = Math.max(-limit, Math.min(limit, -slip / 3.5));
+        this.vx += normalImpulse * nx - impulse * ny;
+        this.vy += normalImpulse * ny + impulse * nx;
+        this.spin -= 2.5 * impulse / this.radius;
     }
 
     update(dt = 1) {
         let newX = this.x + this.vx * dt;
         let newY = this.y + this.vy * dt;
         const shortRail = newX - this.radius < 0 ? 'far' : newX + this.radius > width ? 'near' : null;
+        this.hitRail = false;
 
         if (newX - this.radius < 0) {
             newX = this.radius;
-            this.vx = Math.abs(this.vx) * RESTITUTION;
+            this.bounce(1, 0);
         } else if (newX + this.radius > width) {
             newX = width - this.radius;
-            this.vx = -Math.abs(this.vx) * RESTITUTION;
+            this.bounce(-1, 0);
         }
 
         if (newY - this.radius < 0) {
             newY = this.radius;
-            this.vy = Math.abs(this.vy) * RESTITUTION;
+            this.bounce(0, 1);
         } else if (newY + this.radius > height) {
             newY = height - this.radius;
-            this.vy = -Math.abs(this.vy) * RESTITUTION;
+            this.bounce(0, -1);
         }
 
         this.x = newX;
         this.y = newY;
+        if (this.spin) this.spin *= dt === 1 ? SPIN_RETENTION : SPIN_RETENTION ** dt;
 
         let speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
         if (speed > 0) {

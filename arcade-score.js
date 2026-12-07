@@ -48,10 +48,14 @@ class PinShot {
     }
 }
 
+function shotSubsteps(speedComponent, radius) {
+    return Math.max(1, Math.ceil(speedComponent / (radius / 2)));
+}
+
 // Use the same contacts, rail order and scoring for live shots and AI predictions.
 function advanceShot(cue, rival, jack, result) {
     const fastest = Math.max(Math.abs(cue.vx), Math.abs(cue.vy), Math.abs(rival.vx), Math.abs(rival.vy), Math.abs(jack.vx), Math.abs(jack.vy));
-    const steps = Math.max(1, Math.ceil(fastest / (cue.radius / 2)));
+    const steps = shotSubsteps(fastest, cue.radius);
     for (let i = 0; i < steps; i++) {
         const rail = cue.update(1 / steps);
         rival.update(1 / steps);
