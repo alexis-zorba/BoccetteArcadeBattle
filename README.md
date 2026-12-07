@@ -28,7 +28,9 @@ Choose the red AI opponent or two local players, then start the match.
 Click on your colored ball to initiate the shot.
 Move the mouse to adjust the direction and power of the shot.
 Click again to execute the shot.
-The goal is to hit the central castle with the opponent's ball.
+Launch from the near half. For a direct hit, the entire opposing ball must be beyond the middle line. A far short-cushion return can reach a ball in the near half. An illegal hit restores both balls, scores zero and passes the turn.
+
+Send the opposing ball into the pins: outer pins score 2 each and the center scores 5 alone or 4 with other pins. If your ball knocks down any standing pin, all points go to the opponent. A far short-cushion shot before contact (directly or via the long cushions) adds 1 per pin. The scoreboard adds the actual pin values; the winner of the scoring shot opens the next round.
 
 Customization
 You can modify various game parameters, including:
@@ -42,6 +44,7 @@ Code Structure
 index.html: HTML structure of the game
 arcade.css: Responsive table and controls
 arcade-ai.js: Candidate shots simulated with the same physics as the match
+arcade-score.js: Shared shot legality, pin contacts and scoring
 
 Main Components
 

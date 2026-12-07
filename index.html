@@ -20,6 +20,7 @@
     </div>
     <div id="board-stage"><div id="game-container"><div id="pool-table"></div></div></div>
     <div id="message" role="status">Manda la boccia avversaria sul castello per fare punto.</div>
+    <div id="last-shot" hidden></div>
     <section id="game-setup" aria-label="Partita">
         <label><span id="mode-label">Partita</span><select id="opponent"><option value="ai">Contro l’AI</option><option value="local">Due giocatori</option></select></label>
         <label id="level-label">Livello AI<select id="ai-level"><option value="principiante">Principiante</option><option value="amatore" selected>Amatore</option><option value="professionista">Professionista</option></select></label>
@@ -27,7 +28,7 @@
     </section>
     <div id="arcade-shot" hidden>
         <label>Corta Nino <output id="arc-across-value">—</output><input aria-label="Partenza sulla corta" type="range" id="arc-across" min="0" max="40" step="0.1" disabled></label>
-        <label>Lunga Nino <output id="arc-along-value">—</output><input aria-label="Partenza sulla lunga" type="range" id="arc-along" min="40" max="120" step="0.1" disabled></label>
+        <label>Lunga Nino <output id="arc-along-value">—</output><input aria-label="Partenza sulla lunga" type="range" id="arc-along" min="40" max="80" step="0.1" disabled></label>
         <label>Direzione <output id="arc-direction-value">—</output><input type="range" id="arc-direction" min="-180" max="180" step="0.1" disabled></label>
         <label>Forza <output id="arc-power-value">—</output><input type="range" id="arc-power" min="0" max="100" step="0.1" disabled></label>
         <button type="button" class="primary" id="arc-shoot" disabled>Tira</button>
@@ -39,7 +40,9 @@
     </div>
     <details id="instructions"><summary>Come si gioca</summary>
         <p>Trascina la boccia del tuo colore per posizionarla. Tocca una volta per entrare in mira, poi tocca il bersaglio e rilascia per tirare. Più il bersaglio è lontano dalla tua boccia, maggiore è la forza. Puoi anche usare i quattro cursori e premere Tira.</p>
-        <p>Se solo la boccia avversaria colpisce il castello, guadagni un punto. Se ci arriva la tua, il punto va all’altro giocatore. Vince chi ha più punti dopo le manche scelte.</p>
+        <p>Si tira dalla propria metà, a destra in orizzontale e in basso in verticale. Per bocciare direttamente, la boccia avversaria deve trovarsi interamente oltre la mezzeria tratteggiata. Se la sfiora o è nella tua metà, raggiungila di ritorno dopo la corta opposta. Nell’Arcade un contatto irregolare annulla il tiro, ripristina le due bocce e passa il turno.</p>
+        <p>Ogni birillo bianco vale 2 punti. Il rosso vale 5 da solo, 4 se cade insieme ad altri. Se mandi la boccia avversaria sui birilli, segni tu. Se la tua abbatte anche un solo birillo, l’avversario riceve tutti i punti della bocciata. Per esempio, due bianchi abbattuti dalla rossa e il centrale abbattuto dalla tua bianca fanno 8 punti bevuti. Se prima di incontrare bocce o birilli la battente tocca la corta opposta, direttamente o passando dalle lunghe, ogni birillo vale un punto in più. <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=14" target="_blank" rel="noopener">UISP 2026/27, art. 5.A–B (birilli)</a> · <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=12" target="_blank" rel="noopener">art. 4.E (falli)</a> · <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=17" target="_blank" rel="noopener">art. 7.A–B (mezzeria)</a>.</p>
+        <p>Ogni manche comincia con cinque birilli in piedi. Vince la partita chi ha più punti dopo il numero di manche scelto.</p>
     </details>
     <details id="settings"><summary>Impostazioni</summary>
         <form id="controls">
@@ -59,6 +62,7 @@
     <footer>Di molder, per gli amici boccettari. In onore di Nino Agliolo.</footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+<script src="arcade-score.js"></script>
 <script src="arcade-ai.js"></script>
 <script>
 let TABLE_WIDTH = 1108; // 277cm * 4px/cm
@@ -98,10 +102,7 @@ const errors = { principiante: 3, amatore: 1, professionista: .1 };
 let isShotInProgress = false;
 let shotJustEnded = false;
 
-let pointScored = false;
-
-let firstBallToCastle = null;
-let secondBallToCastle = null;
+let shot = null;
 
 function setup() {
     message = byId('message');
@@ -192,6 +193,7 @@ function startGame() {
     byId('mode-label').textContent = 'Prossima partita';
     byId('start-game').textContent = 'Ricomincia';
     byId('arcade-shot').hidden = false;
+    byId('last-shot').hidden = true;
     currentRound = 1;
     whiteScore = redScore = 0;
     currentPlayer = Math.random() < .5 ? 'white' : 'red';
@@ -223,8 +225,8 @@ function updateTable() {
 }
 
 function resetBalls() {
-    isShotInProgress = shotJustEnded = pointScored = isDragging = false;
-    firstBallToCastle = secondBallToCastle = pointer = null;
+    isShotInProgress = shotJustEnded = isDragging = false;
+    pointer = shot = null;
     direction = power = 0;
     do {
         whiteBall = new Ball(random(BALL_DIAMETER / 2, width - BALL_DIAMETER / 2), random(BALL_DIAMETER / 2, height - BALL_DIAMETER / 2), BALL_DIAMETER, 'white');
@@ -233,6 +235,12 @@ function resetBalls() {
     do {
         redBall = new Ball(random(BALL_DIAMETER / 2, width - BALL_DIAMETER / 2), random(BALL_DIAMETER / 2, height - BALL_DIAMETER / 2), BALL_DIAMETER, 'red');
     } while (castle.checkCollision(redBall) || dist(whiteBall.x, whiteBall.y, redBall.x, redBall.y) < BALL_DIAMETER);
+    const cue = activeBallNow(), rival = cue === whiteBall ? redBall : whiteBall;
+    if (cue.x < width / 2) {
+        const choices = [[width - cue.x, cue.y], [width - cue.radius, height / 3], [width - cue.radius, height * 2 / 3]];
+        const [x, y] = choices.find(([x,y]) => validPlacement(x, y, rival));
+        placeBall(x, y);
+    }
     beginTurn();
 }
 
@@ -242,7 +250,9 @@ function beginTurn() {
     isDragging = false;
     direction = power = 0;
     updateScoreboard();
-    showMessage(aiTurn() ? 'L’AI prepara il tiro…' : 'Tocca a ' + nameOf(currentPlayer) + '.');
+    const cue = activeBallNow(), rival = cue === whiteBall ? redBall : whiteBall;
+    const hint = canHitDirect(rival) ? 'Bocciata diretta consentita.' : 'Bersaglio basso: passa dalla corta opposta.';
+    showMessage(aiTurn() ? 'L’AI prepara il tiro…' : 'Tocca a ' + nameOf(currentPlayer) + '. ' + (cue.x < width / 2 ? 'Porta la tua boccia nella metà di partenza. ' : '') + hint);
     syncShot();
     if (!aiTurn()) return;
     const search = arcadeShots();
@@ -266,7 +276,12 @@ function beginTurn() {
 
 function draw() {
     background('#245c46');
-    castle.display();
+    push();
+    stroke('#80a594');
+    drawingContext.setLineDash([9, 8]);
+    line(width / 2, 0, width / 2, height);
+    pop();
+    castle.display(shot);
     createDiamonds();
     
     if (!gameStarted) { whiteBall.display(); redBall.display(); return; }
@@ -281,28 +296,9 @@ function draw() {
         endShape();
     }
     
-    const SUBSTEPS = 5;
-    for (let i = 0; i < SUBSTEPS; i++) {
-        whiteBall.update();
-        redBall.update();
-        checkCollision(whiteBall, redBall);
-        
-		if (castle.checkCollision(whiteBall)) {
-			if (!firstBallToCastle) {
-				firstBallToCastle = 'white';
-			} else if (firstBallToCastle !== 'white') {
-				secondBallToCastle = 'white';
-			}
-			pointScored = true;
-		}
-		if (castle.checkCollision(redBall)) {
-			if (!firstBallToCastle) {
-				firstBallToCastle = 'red';
-			} else if (firstBallToCastle !== 'red') {
-				secondBallToCastle = 'red';
-			}
-			pointScored = true;
-		}
+    if (isShotInProgress) {
+        const cue = activeBallNow(), rival = cue === whiteBall ? redBall : whiteBall;
+        for (let i = 0; i < 5 && !shot.foul; i++) advanceShot(cue, rival, shot);
     }
 
     whiteBall.display();
@@ -335,7 +331,7 @@ function draw() {
         ballPath.splice(0, ballPath.length - 1000);
     }
 
-    if (isShotInProgress && areBallsStationary()) {
+    if (isShotInProgress && (shot.foul || areBallsStationary())) {
         isShotInProgress = false;
         shotJustEnded = true;
     }
@@ -366,7 +362,7 @@ function syncShot() {
 }
 function validPlacement(x, y, other) {
     const r = BALL_DIAMETER / 2;
-    return x >= r && x <= width-r && y >= r && y <= height-r &&
+    return x >= width / 2 && x <= width-r && y >= r && y <= height-r &&
         Math.hypot(x-other.x,y-other.y) >= BALL_DIAMETER && !castle.checkCollision({ x, y, radius:r });
 }
 function placeBall(x,y) {
@@ -376,6 +372,9 @@ function placeBall(x,y) {
 function fire() { if (ready()) launchShot(); }
 function launchShot() {
     if (!turnOpen() || !power) return;
+    const cue = activeBallNow(), rival = cue === whiteBall ? redBall : whiteBall;
+    if (!validPlacement(cue.x, cue.y, rival)) return;
+    shot = new PinShot(cue, rival);
     showMessage(nameOf(currentPlayer) + ' tira.');
     const speed = reach() / +document.getElementById('difficultyLevel').value;
     activeBallNow().applyForce(speed * Math.cos(heading()), speed * Math.sin(heading()));
@@ -436,26 +435,23 @@ function bindCanvas(el) {
 }
 
 function handleShotEnd() {
-    let winner = '';
-
-    if (pointScored) {
-        if (firstBallToCastle && secondBallToCastle) {
-            // Se entrambe le palle hanno colpito il castello, il punto va all'avversario di chi ha tirato
-            winner = currentPlayer === 'white' ? 'red' : 'white';
-        } else if (firstBallToCastle === 'white') {
-            winner = 'red';
-        } else if (firstBallToCastle === 'red') {
-            winner = 'white';
+    const cue = activeBallNow(), rival = cue === whiteBall ? redBall : whiteBall;
+    if (shot.foul) {
+        for (const [ball, start] of [[cue, shot.start], [rival, shot.target]]) {
+            ball.x = start.x; ball.y = start.y; ball.vx = ball.vy = 0;
         }
-        endTurn(winner);
-    } else {
+        showLastShot('Boccia bruciata per ' + nameOf(currentPlayer) + '. Bersaglio non interamente oltre la mezzeria. Tiro annullato.');
+        shot = null;
         switchPlayer();
+        return;
     }
-
-    // Resettiamo le variabili
-    pointScored = false;
-    firstBallToCastle = null;
-    secondBallToCastle = null;
+    if (!shot.count) { switchPlayer(); return; }
+    const winner = shot.drank ? rival.color : currentPlayer;
+    const whites = shot.count - Number(shot.central);
+    const pins = [whites ? whites + (whites === 1 ? ' bianco' : ' bianchi') : '', shot.central ? 'centrale' : ''].filter(Boolean).join(' + ');
+    const ownHits = shot.drank && shot.ownCount < shot.count ? ' · ' + shot.ownCount + ' con la propria' : '';
+    showLastShot(pins + ownHits + (shot.farFirst ? ' · corta opposta' : '') + ' · ' + shot.points + (shot.drank ? ' punti bevuti da ' + nameOf(currentPlayer) : ' punti per ' + nameOf(winner)) + '.');
+    endTurn(winner, shot.points);
 }
 
 function railLabel(value, x, y, half) {
@@ -544,11 +540,17 @@ function switchPlayer() {
     beginTurn();
 }
 
-function endTurn(winner) {
-    if (winner === 'white') whiteScore++;
-    else redScore++;
+function showLastShot(text) {
+    const result = byId('last-shot');
+    result.textContent = text;
+    result.hidden = false;
+}
+
+function endTurn(winner, points) {
+    if (winner === 'white') whiteScore += points;
+    else redScore += points;
     updateScoreboard();
-    showMessage('Punto a ' + nameOf(winner) + '.');
+    showMessage('+' + points + ' a ' + nameOf(winner) + '.');
     roundTimer = setTimeout(() => {
         roundTimer = null;
         if (currentRound === numRounds) { endGame(); return; }
@@ -588,9 +590,10 @@ class Ball {
         this.mass = 1;
     }
 
-    update() {
-        let newX = this.x + this.vx;
-        let newY = this.y + this.vy;
+    update(dt = 1) {
+        let newX = this.x + this.vx * dt;
+        let newY = this.y + this.vy * dt;
+        const shortRail = newX - this.radius < 0 ? 'far' : newX + this.radius > width ? 'near' : null;
 
         if (newX - this.radius < 0) {
             newX = this.radius;
@@ -613,7 +616,7 @@ class Ball {
 
         let speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
         if (speed > 0) {
-            let frictionMagnitude = (1 - FRICTION) * 0.1;
+            let frictionMagnitude = (1 - FRICTION) * 0.1 * dt;
             let frictionX = (this.vx / speed) * frictionMagnitude;
             let frictionY = (this.vy / speed) * frictionMagnitude;
             this.vx = Math.sign(this.vx) * Math.max(0, Math.abs(this.vx) - Math.abs(frictionX));
@@ -624,6 +627,7 @@ class Ball {
             this.vx = 0;
             this.vy = 0;
         }
+        return shortRail;
     }
     
     display() {
@@ -653,17 +657,16 @@ class Castle {
         ];
     }
 
-    display() {
-        fill(255, 0, 0); // Red for central pin
-        ellipse(this.x, this.y, this.pinRadius * 2); // Central red pin
-        fill(255); // White for lateral pins
-        ellipse(this.x - this.distance, this.y, this.pinRadius * 2);
-        ellipse(this.x + this.distance, this.y, this.pinRadius * 2);
-        ellipse(this.x, this.y - this.distance, this.pinRadius * 2);
-        ellipse(this.x, this.y + this.distance, this.pinRadius * 2);
+    display(result) {
+        noStroke();
+        this.pins.forEach((pin, index) => {
+            if (result?.fallen.has(index)) return;
+            fill(index === 0 ? '#ff5550' : '#fff3d4');
+            ellipse(pin.x, pin.y, this.pinRadius * 2);
+        });
     }
 
-	checkCollision(ball) {
+    checkCollision(ball) {
         for (const pin of this.pins) {
             const d2 = (ball.x - pin.x) ** 2 + (ball.y - pin.y) ** 2;
             if (d2 < (ball.radius + this.pinRadius) ** 2) {
@@ -707,6 +710,7 @@ function checkCollision(ball1, ball2) {
         ball1.y -= ny * correction;
         ball2.x += nx * correction;
         ball2.y += ny * correction;
+        return true;
     }
 }
 

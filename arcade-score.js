@@ -1,0 +1,63 @@
+'use strict';
+
+function canHitDirect(ball) {
+    return ball.x + ball.radius < width / 2;
+}
+
+class PinShot {
+    constructor(cue, rival) {
+        this.start = {x: cue.x, y: cue.y};
+        this.target = {x: rival.x, y: rival.y};
+        this.direct = canHitDirect(rival);
+        this.fallen = new Set();
+        this.contacted = false;
+        this.viaFar = false;
+        this.nearFirst = false;
+        this.farFirst = false;
+        this.foul = false;
+        this.ownCount = 0;
+    }
+
+    get drank() { return this.ownCount > 0; }
+    get count() { return this.fallen.size; }
+    get central() { return this.fallen.has(0); }
+    get points() {
+        const whites = this.count - Number(this.central);
+        const centerValue = this.central ? (whites ? 4 : 5) : 0;
+        return whites * 2 + centerValue + (this.farFirst ? this.count : 0);
+    }
+
+    record(ball, own) {
+        const reach = ball.radius + castle.pinRadius;
+        if (Math.abs(ball.x - castle.x) > castle.distance + reach ||
+            Math.abs(ball.y - castle.y) > castle.distance + reach) return;
+        for (let index = 0; index < castle.pins.length; index++) {
+            if (this.fallen.has(index)) continue;
+            const pin = castle.pins[index];
+            if ((ball.x - pin.x) ** 2 + (ball.y - pin.y) ** 2 > reach ** 2) continue;
+            this.fallen.add(index);
+            if (own) this.ownCount++;
+        }
+    }
+}
+
+// Use the same contacts, rail order and scoring for live shots and AI predictions.
+function advanceShot(cue, rival, result) {
+    const fastest = Math.max(Math.abs(cue.vx), Math.abs(cue.vy), Math.abs(rival.vx), Math.abs(rival.vy));
+    const steps = Math.max(1, Math.ceil(fastest / (cue.radius / 2)));
+    for (let i = 0; i < steps; i++) {
+        const rail = cue.update(1 / steps);
+        rival.update(1 / steps);
+        if (rail === 'near' && !result.viaFar) result.nearFirst = true;
+        if (rail === 'far' && !result.contacted) {
+            result.viaFar = true;
+            if (!result.count && !result.nearFirst) result.farFirst = true;
+        }
+        if (checkCollision(cue, rival) && !result.contacted) {
+            result.contacted = true;
+            if (!result.direct && !result.viaFar) { result.foul = true; return; }
+        }
+        result.record(cue, true);
+        result.record(rival, false);
+    }
+}

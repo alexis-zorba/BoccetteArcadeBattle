@@ -46,3 +46,4 @@ body.focus :is(header, details, footer), body.focus #arena.playing #game-setup {
     #arc-shoot { grid-column: span 2; }
     #game-setup { gap: .35rem; }
 }
+#last-shot { text-align: center; font-size: .85rem; color: var(--cream); } details a { color: var(--gold); }
