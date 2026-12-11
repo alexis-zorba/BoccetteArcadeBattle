@@ -67,7 +67,8 @@
         <label>Lunga Nino <output id="arc-along-value">—</output><input aria-label="Partenza sulla lunga" type="range" id="arc-along" min="40" max="80" step="0.1" disabled></label>
         <label>Direzione <output id="arc-direction-value">—</output><input type="range" id="arc-direction" min="-180" max="180" step="0.1" disabled></label>
         <label>Forza <output id="arc-power-value">—</output><input type="range" id="arc-power" min="0" max="100" step="0.1" disabled></label>
-        <button type="button" class="primary" id="arc-shoot" disabled>Tira</button>
+        <button type="button" id="arc-cancel" title="Azzera direzione e forza (Esc)" disabled>Annulla mira</button>
+        <button type="button" class="primary" id="arc-shoot" title="Conferma ed esegui il tiro preparato" disabled>Tira</button>
     </div>
     <div id="view-actions">
         <div id="camera-choices" role="group" aria-label="Vista del tavolo">
@@ -80,14 +81,14 @@
         <button type="button" id="full-board">Schermo intero</button>
         <button type="button" id="open-tuning" aria-haspopup="dialog" aria-controls="tuning-dialog">Preferenze tiro</button>
         <div class="view-flags">
-            <label><input type="checkbox" id="showGhost"> Traiettoria</label>
+            <label><input type="checkbox" id="showGhost" checked> Traiettoria</label>
             <label title="Mostra la scala Nino di cinque in cinque sulle sponde"><input type="checkbox" id="show-ruler"> Righello</label>
         </div>
     </div>
     <details id="instructions"><summary>Come si gioca</summary>
         <p>Attiva Righello per leggere i diamanti di cinque in cinque. Sulla corta di tiro la scala va da 0 a 40. Dall’angolo del 40 prosegue sulla lunga, passa per 80 in mezzeria e arriva a 120 sulla corta opposta.</p>
-        <p>Alto mostra il panno in pianta. 3D parte dalla corta di tiro: usa Ruota 3D per girare attorno al tavolo. Frontale resta più bassa e fissa, come un flipper. In tutte le viste puoi posizionare la boccia, mirare e tirare sul tavolo o con i cursori.</p>
-        <p>Trascina la boccia del tuo colore per posizionarla. Tocca una volta per entrare in mira, poi tocca il bersaglio e rilascia per tirare. Più il bersaglio è lontano dalla tua boccia, maggiore è la forza. Puoi anche usare i quattro cursori e premere Tira.</p>
+        <p>Alto mostra il panno in pianta. 3D parte dalla corta di tiro: usa Ruota 3D per girare attorno al tavolo. Frontale resta più bassa e fissa, come un flipper. In tutte le viste puoi preparare il tiro sul tavolo o con i cursori.</p>
+        <p>Trascina la tua boccia per spostarla. Tocca o trascina sul panno per mirare: più sei lontano dalla boccia, più forte sarà il tiro. Al rilascio la mira resta ferma. Puoi alternare tavolo e cursori e rivedere la traiettoria prima di premere <strong>Tira</strong>. Con <strong>Annulla mira</strong> o <kbd>Esc</kbd> azzeri direzione e forza e puoi riprovare nello stesso turno.</p>
         <p>Si tira dalla propria metà, a destra in orizzontale e in basso in verticale. Il bordo della battente può arrivare fino alla mezzeria. Per il primo contatto diretto, il pallino o la boccia avversaria devono trovarsi interamente oltre la linea. Per colpire un bersaglio basso passa dalla corta opposta. Un primo contatto irregolare vale zero e consuma il tiro.</p>
         <p>Ogni birillo bianco vale 2 punti. Il rosso vale 5 da solo, 4 se cade insieme ad altri. Se mandi il pallino blu o la boccia avversaria sui birilli, segni tu. Se la tua abbatte anche un solo birillo, l’avversario riceve tutti i punti della bocciata. Per esempio, due bianchi abbattuti dalla rossa e il centrale abbattuto dalla tua bianca fanno 8 punti bevuti. Se prima di incontrare bocce o birilli la battente tocca la corta opposta, direttamente o passando dalle lunghe, ogni birillo vale un punto in più. <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=14" target="_blank" rel="noopener">UISP 2026/27, art. 5.A–B (birilli)</a> · <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=12" target="_blank" rel="noopener">art. 4.E (falli)</a> · <a href="https://www.uisp.it/bologna/aree/biliardo/files/Regolamento%20di%20gioco%202026%20-%202027.pdf#page=17" target="_blank" rel="noopener">art. 7.A–B (mezzeria)</a>.</p>
         <p>Bianco e Rosso tirano una volta a testa, a turno. Ogni tiro propone una nuova disposizione del pallino e della boccia avversaria. A bocce ferme si assegnano i punti dei birilli e 1 punto al colore più vicino al pallino, anche se la boccia più vicina è quella avversaria. A pari distanza al decimo di millimetro l’accosto vale zero. Un tiro bruciato vale zero per entrambi. Il riquadro mostra i punti del tiro e il totale. Premi il pulsante per passare all’altro giocatore. Vince chi raggiunge il traguardo in vantaggio. In parità si continua.</p>
@@ -125,7 +126,6 @@ let whiteBall, redBall, jackBall;
 let direction = 0, power = 0, pointer = null;
 const shotFields = [...document.querySelectorAll('#arcade-shot input')];
 const format = new Intl.NumberFormat('it-IT', {maximumFractionDigits:2});
-let isDragging = false;
 let canvas;
 let ghostPath = [];
 let ghostKey = '';
@@ -166,7 +166,6 @@ function setup() {
     const cameras = byId('camera-choices').querySelectorAll('button');
     for (const button of cameras) button.addEventListener('click', () => {
         pointer = null;
-        isDragging = false;
         if (button.dataset.camera === 'orbit' && cameraMode !== 'orbit') resetOrbit();
         cameraMode = button.dataset.camera;
         for (const item of cameras) item.setAttribute('aria-pressed', String(item === button));
@@ -192,9 +191,10 @@ function setup() {
     } catch {}
     bindShotPreferences(() => {
         pointer = null;
-        isDragging = false;
         syncShot();
     });
+    const trajectory = byId('showGhost');
+    try { trajectory.checked = localStorage.getItem('arcade-trajectory') !== 'off'; } catch {}
     updateTable();
     byId('start-game').addEventListener('click', startGame);
     const result = byId('round-result');
@@ -228,7 +228,10 @@ function setup() {
         fitBoard();
     });
     updateScoreboard();
-    byId('showGhost').addEventListener('change', () => { showGhost = byId('showGhost').checked; });
+    trajectory.addEventListener('change', () => {
+        showGhost = trajectory.checked;
+        try { localStorage.setItem('arcade-trajectory', showGhost ? 'on' : 'off'); } catch {}
+    });
     byId('score-goal').addEventListener('change', () => { if (!gameStarted && !shotNumber) updateScoreboard(); });
     byId('controls').addEventListener('submit', event => {
         event.preventDefault();
@@ -247,7 +250,13 @@ function setup() {
         } catch { /* The viewport layout also works without native fullscreen. */ }
     });
     document.addEventListener('fullscreenchange', () => setFocus(Boolean(document.fullscreenElement)));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !result.open && !byId('tuning-dialog').open) setFocus(false); });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || result.open || byId('tuning-dialog').open) return;
+        if (ready() && (pointer || power || direction)) {
+            e.preventDefault();
+            cancelAim();
+        } else if (!e.repeat) setFocus(false);
+    });
     window.addEventListener('resize', fitBoard);
     const observer = new ResizeObserver(fitBoard);
     for (const id of ['scoreboard','message','arcade-shot','view-actions','game-setup']) observer.observe(byId(id));
@@ -351,7 +360,6 @@ function drawPosition(diameter, occupied, nearOnly = false) {
 function beginTurn() {
     clearTimeout(aiTimer);
     pointer = null;
-    isDragging = false;
     direction = power = 0;
     isShotInProgress = shotJustEnded = false;
     shot = null;
@@ -484,6 +492,7 @@ function syncShot() {
         document.getElementById(field.id+'-value').value = ball ? format.format(field.valueAsNumber) + (i===2?'°':i===3?'%':'') : '—';
     });
     byId('open-tuning').disabled = gameStarted && !ready();
+    byId('arc-cancel').disabled = !ready() || !(pointer || direction || power);
     document.getElementById('arc-shoot').disabled = !ready() || !power;
 }
 function validPlacement(x, y, other) {
@@ -496,6 +505,14 @@ function placeBall(x,y) {
     const ball = activeBallNow(), other = ball === whiteBall ? redBall : whiteBall;
     if (validPlacement(x,y,other)) { ball.x=x; ball.y=y; }
 }
+function cancelAim() {
+    if (!ready()) return;
+    if (pointer?.relocate) placeBall(pointer.ballX, pointer.ballY);
+    pointer = null;
+    direction = power = 0;
+    syncShot();
+}
+byId('arc-cancel').addEventListener('click', cancelAim);
 function fire() { if (ready()) launchShot(); }
 function launchShot() {
     if (!turnOpen() || !power) return;
@@ -505,14 +522,14 @@ function launchShot() {
     showMessage(nameOf(currentPlayer) + ' tira.');
     const speed = reach() / launchFactor;
     activeBallNow().applyForce(speed * Math.cos(heading()), speed * Math.sin(heading()));
-    isDragging = false;
+    pointer = null;
     isShotInProgress = true;
     syncShot();
 }
 document.getElementById('arc-shoot').addEventListener('click',fire);
 shotFields.forEach((field,i) => field.addEventListener('input', () => {
     if (!ready()) return;
-    isDragging = false;
+    pointer = null;
     const b = activeBallNow(), value = field.valueAsNumber, r = b.radius;
     if (i===0) placeBall(b.x,height-r-value*(height-2*r)/40);
     if (i===1) placeBall(width-r-(value-40)*(width-2*r)/80,b.y);
@@ -534,7 +551,7 @@ function bindCanvas(el) {
         syncShot();
     }
     el.addEventListener('pointerdown', e => {
-        if (!ready() || !e.isPrimary || e.button!==0) return;
+        if (!ready() || pointer || !e.isPrimary || e.button!==0) return;
         const p=point(e), ball=activeBallNow();
         const hitRadius = Math.max(ball.radius + 5, (e.pointerType === 'touch' ? 22 : 8) *
             (portrait() ? height : width) / el.getBoundingClientRect().width);
@@ -543,28 +560,39 @@ function bindCanvas(el) {
             const box = el.getBoundingClientRect(), center = spatialView.project(ball.x,ball.y,ball.radius);
             hit = Math.hypot(e.clientX-box.left-center.x,e.clientY-box.top-center.y) < Math.max(ball.radius*center.scale+4, e.pointerType==='touch'?22:8);
         }
-        pointer={id:e.pointerId, start:p, relocate:!isDragging && hit, moved:false};
+        if (!hit && (p.x < 0 || p.x > width || p.y < 0 || p.y > height)) return;
+        pointer = {id:e.pointerId, relocate:hit, start:p, ballX:ball.x, ballY:ball.y, direction, power};
         el.setPointerCapture(e.pointerId);
-        if (isDragging) aim(p);
+        if (hit) syncShot();
+        else aim(p);
     });
+    function edit(e) {
+        const p = point(e);
+        if (pointer.relocate) {
+            const x = pointer.ballX + p.x - pointer.start.x, y = pointer.ballY + p.y - pointer.start.y;
+            placeBall(Math.max(x, startLimit()), y);
+            syncShot();
+        } else if (p.x >= 0 && p.x <= width && p.y >= 0 && p.y <= height) aim(p);
+    }
     el.addEventListener('pointermove', e => {
-        if (!ready() || !e.isPrimary) return;
-        const p=point(e);
-        if (pointer?.relocate && pointer.id===e.pointerId) {
-            pointer.moved ||= Math.hypot(p.x-pointer.start.x,p.y-pointer.start.y)>3;
-            if (pointer.moved) { placeBall(Math.max(p.x, startLimit()), p.y); syncShot(); }
-        } else if (isDragging) aim(p);
+        if (ready() && pointer?.id === e.pointerId) edit(e);
     });
     el.addEventListener('pointerup', e => {
-        if (!pointer || e.pointerId!==pointer.id) return;
-        const g=pointer,p=point(e);
-        pointer=null;
-        if (!ready() || (g.relocate && g.moved) || p.x<0 || p.y<0 || p.x>width || p.y>height) return;
-        if (isDragging) { aim(p); fire(); }
-        else { isDragging=true; aim(p); }
+        if (!ready() || pointer?.id !== e.pointerId) return;
+        edit(e);
+        pointer = null;
+        syncShot();
     });
-    el.addEventListener('pointercancel', () => { pointer=null; isDragging=false; });
-    el.addEventListener('lostpointercapture', e => { if(pointer?.id===e.pointerId) pointer=null; });
+    function interrupt(e) {
+        if (pointer?.id !== e.pointerId) return;
+        if (pointer.relocate) placeBall(pointer.ballX, pointer.ballY);
+        direction = pointer.direction;
+        power = pointer.power;
+        pointer = null;
+        syncShot();
+    }
+    el.addEventListener('pointercancel', interrupt);
+    el.addEventListener('lostpointercapture', interrupt);
 }
 
 function handleShotEnd() {

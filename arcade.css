@@ -104,7 +104,7 @@ input:disabled { opacity: .6; }
 :focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
 #game-setup, #view-actions { display: flex; align-items: end; justify-content: center; flex-wrap: wrap; gap: .45rem .7rem; }
 #game-setup label, #controls label { display: grid; gap: .2rem; color: var(--muted); font-size: .82rem; }
-#arcade-shot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: .3rem .9rem; align-items: center; padding: .5rem .7rem; background: #192733; border: 2px solid #34495c; }
+#arcade-shot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto; gap: .3rem .9rem; align-items: center; padding: .5rem .7rem; background: #192733; border: 2px solid #34495c; }
 #arena.playing #game-setup { order: 2; }
 #view-actions, details, footer { order: 3; }
 #arcade-shot label { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: .83rem; }
@@ -130,7 +130,7 @@ body.focus :is(header, details, footer), body.focus #arena.playing #game-setup {
 @media(max-width: 700px) {
     #arena { padding: .55rem; gap: .4rem; }
     #arcade-shot { grid-template-columns: 1fr 1fr; gap: .1rem .75rem; }
-    #arc-shoot { grid-column: span 2; }
+    #arc-cancel, #arc-shoot { margin-top: .2rem; }
     .team { grid-template-columns: auto; gap: .05rem; text-align: center; padding: .25rem .1rem; }
     .team-name { font-size: .9rem; }
     #round-label { padding-inline: clamp(.3rem, 2vw, .65rem); }
